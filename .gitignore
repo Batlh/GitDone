@@ -1,0 +1,6 @@
+__pycache__/
+*.p12
+*.jks
+*.keystore
+SIGNING_STORE_B64*
+ANDROID_KEY_PASSWORD*
