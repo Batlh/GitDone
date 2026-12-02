@@ -1,4 +1,4 @@
-# GitDone · Python Learning Studio
+# GitDone · Learning Studio
 
 ## Checkpoint 0.1.0 · 2. Dezember 2026
 
@@ -19,3 +19,7 @@ Vorlage ist Batlh/Kasse. Vorgesehene Dateinamen sind gitdone.apk für latest und
 
 Nächster Checkpoint ist ein arm64-Android-Prototyp mit Offline-Interpreter, abbrechbarem Worker und Prüfung der Berechtigungen auf einem Gerät. Eine APK und ein portables Windows-Paket stehen noch aus.
 
+
+## Lizenz und Modularität
+
+Eigener Quellcode steht unter Apache-2.0, siehe LICENSE. Sprachmodule, Kursformat und Lernstand sind im GUI-unabhängigen Paket learning_studio implementiert. Python ist das erste Sprachmodul. Erweiterungspunkte stehen in docs/architecture.md.

@@ -6,25 +6,24 @@ from pathlib import Path
 from PySide6.QtCore import QProcess, QProcessEnvironment, QTimer
 from PySide6.QtWidgets import (QApplication, QLabel, QPlainTextEdit, QPushButton,
                                QVBoxLayout, QWidget)
-from course import CASES, Progress, evaluate
+from course import CASES, EXERCISE, Progress, evaluate
+from learning_studio.languages import LANGUAGES
 
 
 class Studio(QWidget):
     def __init__(self, progress):
         super().__init__()
         self.progress = progress
-        self.setWindowTitle("GitDone · Python Learning Studio")
+        self.setWindowTitle("GitDone · Learning Studio")
         layout = QVBoxLayout(self)
-        label = QLabel("Bedingungen · Strommesswert\nLies mit input() einen Wert in Ampere ein. "
-                       "Gib bis einschließlich 16 A Normalbetrieb aus, bis einschließlich 20 A "
-                       "Überlast, darüber Abschaltung. Verwende für die Prüfung eine reine Ergebniszeile.\n"
-                       "Didaktisches Beispiel. Führe hier nur eigenen Code aus. Der Worker hat Zugriff "
+        label = QLabel(EXERCISE.title + "\n" + EXERCISE.description + "\n"
+                       "Führe hier nur eigenen Code aus. Der Worker hat Zugriff "
                        "auf Dateien und Netzwerk deines Windows-Kontos.")
         label.setWordWrap(True)
         layout.addWidget(label)
         self.editor = QPlainTextEdit()
-        self.editor.setPlainText(progress.draft())
-        self.editor.textChanged.connect(lambda: progress.save(self.editor.toPlainText()))
+        self.editor.setPlainText(progress.draft(EXERCISE.id))
+        self.editor.textChanged.connect(lambda: progress.save(self.editor.toPlainText(), EXERCISE.id))
         layout.addWidget(self.editor)
         self.run_button = QPushButton("Sieben Eingaben prüfen")
         self.stop_button = QPushButton("Stoppen")
@@ -33,7 +32,7 @@ class Studio(QWidget):
         layout.addWidget(self.stop_button)
         self.log = QPlainTextEdit()
         self.log.setReadOnly(True)
-        if progress.passed():
+        if progress.passed(EXERCISE.id):
             self.log.setPlainText("Diese Aufgabe hast du bereits gelöst.")
         layout.addWidget(self.log)
         self.run_button.clicked.connect(self.start)
@@ -61,15 +60,14 @@ class Studio(QWidget):
         self.reason = ""
         self.output = bytearray()
         self.temp = tempfile.TemporaryDirectory()
-        script = Path(self.temp.name) / "uebung.py"
-        script.write_text(self.source, encoding="utf-8")
+        command = LANGUAGES.get(EXERCISE.language).prepare(self.source, Path(self.temp.name))
         env = QProcessEnvironment()
         for key in ("SystemRoot", "WINDIR"):
             if key in os.environ:
                 env.insert(key, os.environ[key])
         self.proc.setProcessEnvironment(env)
         self.proc.setWorkingDirectory(self.temp.name)
-        self.proc.start(sys.executable, ["-I", "-X", "utf8", "-u", str(script)])
+        self.proc.start(command.executable, list(command.arguments))
         self.proc.write((CASES[self.index][0] + "\n").encode())
         self.proc.closeWriteChannel()
         self.timer.start(3000)
@@ -106,7 +104,7 @@ class Studio(QWidget):
             self.next_case()
             return
         if self.correct:
-            self.progress.complete()
+            self.progress.complete(EXERCISE.id)
             self.log.appendPlainText("Aufgabe abgeschlossen.")
         self.run_button.setEnabled(True)
         self.stop_button.setEnabled(False)

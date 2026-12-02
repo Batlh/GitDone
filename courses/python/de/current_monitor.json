@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "id": "python.conditions.current_monitor",
+  "language": "python",
+  "title": "Bedingungen · Strommesswert",
+  "description": "Lies mit input() einen Wert in Ampere ein. Gib bis einschließlich 16 A Normalbetrieb aus, bis einschließlich 20 A Überlast, darüber Abschaltung. Verwende für die Prüfung eine reine Ergebniszeile. Didaktisches Beispiel.",
+  "cases": [
+    {
+      "stdin": "0",
+      "expected": "Normalbetrieb"
+    },
+    {
+      "stdin": "10",
+      "expected": "Normalbetrieb"
+    },
+    {
+      "stdin": "16",
+      "expected": "Normalbetrieb"
+    },
+    {
+      "stdin": "16.1",
+      "expected": "Überlast"
+    },
+    {
+      "stdin": "20",
+      "expected": "Überlast"
+    },
+    {
+      "stdin": "20.1",
+      "expected": "Abschaltung"
+    },
+    {
+      "stdin": "25",
+      "expected": "Abschaltung"
+    }
+  ]
+}
