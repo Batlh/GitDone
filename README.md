@@ -1,25 +1,32 @@
 # GitDone · Learning Studio
 
-## Checkpoint 0.1.0 · 2. Dezember 2026
+GitDone ist eine Offline-Lernsoftware für Programmierung. Python ist die erste unterstützte Sprache. Weitere Sprachen können durch eigene Sprachmodule, Kursinhalte und Laufzeiten ergänzt werden.
 
-Erster Windows-Prototyp gemäß Projektkonzept v0.1. Starte die Offline-Aufgabe über `studio.py`. Getestet mit CPython 3.12.14 und PySide6 6.12.0. In einer Python-3.12-Umgebung genügt einmalig `python -m pip install -r requirements.txt`, danach `python studio.py`. Der Lernbetrieb selbst benötigt keine Verbindung.
+## Aktueller Stand
 
-Die Strommesswert-Aufgabe bewertet sieben Eingaben in separaten Prozessen. Entwürfe und abgeschlossene Aufgaben liegen in der lokalen SQLite-Datenbank unter %LOCALAPPDATA%/GitDone. Der automatisierte Oberflächentest läuft mit `python check_desktop.py` und verwendet eine temporäre Datenbank.
+Der Windows-Desktop-Prototyp enthält eine Python-Aufgabe zu Bedingungen. Eigener Code wird an sieben Eingaben geprüft. Entwürfe werden beim Schreiben gespeichert, bestandene Aufgaben bleiben nach einem Neustart erhalten.
 
-Der Worker ist nur für eigenen, vertrauenswürdigen Code vorgesehen. Zeitlimit und Stoppen betreffen den direkten Worker. Prozessbaum-Isolation, Dateisystem-, Netzwerk- und Speicherbeschränkungen sowie eine mitgelieferte Runtime sind offen.
+Eine installierbare Android-App und eine portable Windows-Ausgabe sind in Entwicklung.
 
-## Arbeitsverzeichnis und Android-Paket
+## Starten
 
-Arbeitsverzeichnis: D:\GitDone
-Android applicationId / Paketname: io.github.batlh.GitDone
+Voraussetzung ist Python 3.12. Installiere die Desktop-Abhängigkeiten und starte die Anwendung aus dem Projektordner.
 
-## Android und Releases
+```sh
+python -m pip install -r requirements.txt
+python studio.py
+```
 
-Vorlage ist Batlh/Kasse. Vorgesehene Dateinamen sind gitdone.apk für latest und gitdone-<Version>.apk für versionierte Releases. Der Keystore verwendet den Alias gitdone. Die lokalen Geheimnisse für spätere Build-Jobs heißen SIGNING_STORE_B64 und ANDROID_KEY_PASSWORD.
+Der Lernbetrieb funktioniert offline. Für die erstmalige Installation der Abhängigkeiten wird eine Internetverbindung benötigt.
 
-Nächster Checkpoint ist ein arm64-Android-Prototyp mit Offline-Interpreter, abbrechbarem Worker und Prüfung der Berechtigungen auf einem Gerät. Eine APK und ein portables Windows-Paket stehen noch aus.
+Führe ausschließlich eigenen, vertrauenswürdigen Übungscode aus. Der Worker besitzt die Datei- und Netzwerkrechte deines Benutzerkontos. Zeitlimit und Stoppen betreffen derzeit den direkten Worker-Prozess.
 
+## Entwicklung
 
-## Lizenz und Modularität
+Der Lernkern unter learning_studio trennt Sprachmodule, Kursdaten, Bewertung und Lernstand vom Desktop-Frontend. Das Kursformat und die Erweiterungspunkte sind in [docs/architecture.md](docs/architecture.md) beschrieben.
 
-Eigener Quellcode steht unter Apache-2.0, siehe LICENSE. Sprachmodule, Kursformat und Lernstand sind im GUI-unabhängigen Paket learning_studio implementiert. Python ist das erste Sprachmodul. Erweiterungspunkte stehen in docs/architecture.md.
+Die Prüfungen lassen sich mit python check_core.py und python check_desktop.py ausführen.
+
+## Lizenz
+
+Der eigene Quellcode steht unter [Apache-2.0](LICENSE). Hinweise zu verwendeten Bibliotheken stehen in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

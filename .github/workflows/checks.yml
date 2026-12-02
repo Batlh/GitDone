@@ -1,4 +1,4 @@
-name: Checkpoint checks
+name: Tests
 on:
   push:
   pull_request:
@@ -24,4 +24,5 @@ jobs:
       - run: python check_desktop.py
         env:
           QT_QPA_PLATFORM: offscreen
+
 

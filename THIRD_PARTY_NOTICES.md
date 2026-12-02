@@ -4,4 +4,5 @@ GitDone-eigener Quellcode steht unter Apache-2.0. Abhängigkeiten behalten ihre 
 Der Desktop verwendet PySide6 und Qt. Lizenztexte und Hinweise sind über https://doc.qt.io/qtforpython-6/licenses.html erreichbar.
 CPython verwendet die Python Software Foundation License, siehe https://docs.python.org/3/license.html.
 Bei einer späteren Binärdistribution müssen die tatsächlich gebündelten Lizenztexte, Urheberhinweise und gegebenenfalls erforderliche Angebote enthalten sein.
-Dieser Checkpoint verteilt Quellcode. Eine Prüfung der konkreten Binärpakete folgt mit deren Erstellung.
+Dieses Repository enthält Quellcode. Eine Prüfung der konkreten Binärpakete folgt mit deren Erstellung.
+
