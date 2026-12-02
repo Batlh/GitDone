@@ -8,8 +8,14 @@ Die Strommesswert-Aufgabe bewertet sieben Eingaben in separaten Prozessen. Entw�
 
 Der Worker ist nur für eigenen, vertrauenswürdigen Code vorgesehen. Zeitlimit und Stoppen betreffen den direkten Worker. Prozessbaum-Isolation, Dateisystem-, Netzwerk- und Speicherbeschränkungen sowie eine mitgelieferte Runtime sind offen.
 
+## Arbeitsverzeichnis und Android-Paket
+
+Arbeitsverzeichnis: D:\GitDone
+Android applicationId / Paketname: io.github.batlh.GitDone
+
 ## Android und Releases
 
 Vorlage ist Batlh/Kasse. Vorgesehene Dateinamen sind gitdone.apk für latest und gitdone-<Version>.apk für versionierte Releases. Der Keystore verwendet den Alias gitdone. Die lokalen Geheimnisse für spätere Build-Jobs heißen SIGNING_STORE_B64 und ANDROID_KEY_PASSWORD.
 
 Nächster Checkpoint ist ein arm64-Android-Prototyp mit Offline-Interpreter, abbrechbarem Worker und Prüfung der Berechtigungen auf einem Gerät. Eine APK und ein portables Windows-Paket stehen noch aus.
+
