@@ -243,7 +243,7 @@ class LearningWindow(QWidget):
             self.state_label.setText("Alle Module wurden vorläufig bestätigt oder geprüft. Du kannst sie jederzeit wiederholen.")
             return
         module = next(m for m in self.course.modules if m["id"] == target)
-        practiced = all(self.progress.passed(item["id"]) for item in module["exercises"] if item["role"] == "practice")
+        practiced = all(self.progress.passed(item["id"], self.course.version) for item in module["exercises"] if item["role"] == "practice")
         role = "checkpoint" if practiced else "practice"
         if states.get(target) == "REVIEW" and practiced:
             role = "review"

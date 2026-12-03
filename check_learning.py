@@ -205,6 +205,29 @@ class LearningTests(unittest.TestCase):
         self.progress.finish_attempt(second, "PASS", True)
         self.assertEqual(self.progress.state(COURSE, module["id"]), "REVIEW")
 
+    def test_previous_course_attempts_migrate_to_versioned_completion(self):
+        module = COURSE.modules[0]
+        task = COURSE.exercise(module["exercises"][0])
+        attempt = self.progress.begin_attempt(COURSE, module["id"], task)
+        self.progress.finish_attempt(attempt, "PASS")
+        self.progress.complete(task.id)
+        self.progress.save("# älterer Kursentwurf", task.id)
+        with self.progress.db:
+            self.progress.db.execute("DELETE FROM settings WHERE key='versioned-completion'")
+        reopened = Progress(Path(self.temp.name) / "progress.sqlite")
+        self.assertTrue(reopened.passed(task.id, COURSE.version))
+        self.assertEqual(reopened.draft(task.id), "# älterer Kursentwurf")
+        reopened.db.close()
+
+    def test_completion_is_versioned_while_drafts_are_retained(self):
+        item = COURSE.modules[0]["exercises"][0]["id"]
+        self.progress.save("# Entwurf", item)
+        self.progress.complete(item, COURSE.version)
+        self.assertTrue(self.progress.passed(item, COURSE.version))
+        self.assertFalse(self.progress.passed(item, "new-version"))
+        self.assertFalse(self.progress.passed(item))
+        self.assertEqual(self.progress.draft(item), "# Entwurf")
+
     def test_bad_course_rejected_before_use(self):
         path = Path(self.temp.name) / "bad.json"
         source = Path(__file__).parent / "courses/python/de/beginner/course.json"

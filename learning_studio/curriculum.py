@@ -26,14 +26,14 @@ class Curriculum:
             hints=tuple(data["hints"]), solution=data["reference_solution"],
             timeout_ms=data["timeout_ms"], max_output_bytes=data["max_output_bytes"],
             structural_requirements=tuple(data.get("structural_requirements", ())),
-            role=data["role"],
+            role=data["role"], course_version=self.version,
         )
 
     def example(self, lesson):
         example = lesson["example"]
         return Exercise(lesson["id"], self.language, lesson["title"], lesson["explanation"],
                         ((example["stdin"], example["stdout"]),),
-                        comparison="exact-lines-lf", starter=example["source"])
+                        comparison="exact-lines-lf", starter=example["source"], course_version=self.version)
 
 def load_curriculum(path=None):
     path = path or ROOT / "courses/python/de/beginner/course.json"

@@ -16,6 +16,13 @@ class Progress:
             self.db.execute("CREATE TABLE IF NOT EXISTS learning_state (course TEXT, version TEXT, module TEXT, state TEXT, confirmed TEXT, retest INTEGER DEFAULT 0, PRIMARY KEY(course, version, module))")
             self.db.execute("CREATE TABLE IF NOT EXISTS learning_attempt (id TEXT PRIMARY KEY, course TEXT, version TEXT, module TEXT, item TEXT, question TEXT, source TEXT, fresh INTEGER, hints INTEGER DEFAULT 0, solution INTEGER DEFAULT 0, outcome TEXT, concept INTEGER, created TEXT)")
             self.db.execute("CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT)")
+            migrated = self.db.execute("SELECT 1 FROM settings WHERE key='versioned-completion'").fetchone()
+            if migrated is None:
+                self.db.execute("""INSERT INTO exercise (id,draft,passed)
+                    SELECT version || ':' || item, '', 1 FROM learning_attempt WHERE outcome='PASS'
+                    ON CONFLICT(id) DO UPDATE SET passed=1""")
+                self.db.execute("INSERT INTO settings VALUES ('versioned-completion','1')")
+
 
 
     def _ensure(self, exercise_id):
@@ -31,12 +38,16 @@ class Progress:
             self._ensure(exercise_id)
             self.db.execute('UPDATE exercise SET draft=? WHERE id=?', (text, exercise_id))
 
-    def complete(self, exercise_id='python.conditions.current_monitor'):
+    def complete(self, exercise_id='python.conditions.current_monitor', version=None):
+        if version is not None:
+            exercise_id = f"{version}:{exercise_id}"
         with self.db:
             self._ensure(exercise_id)
             self.db.execute('UPDATE exercise SET passed=1 WHERE id=?', (exercise_id,))
 
-    def passed(self, exercise_id='python.conditions.current_monitor'):
+    def passed(self, exercise_id='python.conditions.current_monitor', version=None):
+        if version is not None:
+            exercise_id = f"{version}:{exercise_id}"
         with self.db:
             self._ensure(exercise_id)
             return bool(self.db.execute('SELECT passed FROM exercise WHERE id=?', (exercise_id,)).fetchone()[0])

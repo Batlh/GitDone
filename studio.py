@@ -63,7 +63,7 @@ class Studio(QWidget):
         self.editor.setPlainText(self.progress.draft(exercise.id, exercise.starter))
         self.editor.blockSignals(False)
         self.log.clear()
-        if self.progress.passed(exercise.id):
+        if self.progress.passed(exercise.id, exercise.course_version):
             self.log.setPlainText("Diese Aufgabe hast du bereits gelöst.")
 
     def start(self):
@@ -168,7 +168,7 @@ class Studio(QWidget):
             self.temp.cleanup()
             self.temp = None
         if outcome == "PASS":
-            self.progress.complete(self.exercise.id)
+            self.progress.complete(self.exercise.id, self.exercise.course_version)
             self.log.appendPlainText("Aufgabe abgeschlossen.")
         self.running = False
         self.run_button.setEnabled(True)

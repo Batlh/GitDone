@@ -18,6 +18,7 @@ class Exercise:
     max_output_bytes: int = 16384
     structural_requirements: tuple[dict, ...] = ()
     role: str = "practice"
+    course_version: str | None = None
 
 
 def load_exercise(path: Path) -> Exercise:
