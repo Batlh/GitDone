@@ -1,0 +1,2590 @@
+{
+  "schema_version": "2.0.0-candidate",
+  "course_id": "py.de.beginner",
+  "language": "python",
+  "locale": "de-DE",
+  "title": "Python von Null – Einstieg in die Programmierung",
+  "description": "Ein allgemeiner, komplett offline nutzbarer Einführungskurs mit Lernpfad, Wiederholung und optionaler Einstufung.",
+  "license": "Apache-2.0",
+  "modules": [
+    {
+      "id": "py.de.beginner.m01.start",
+      "title": "Erste Schritte: Programm und Ausgabe",
+      "order": 1,
+      "prerequisites": [],
+      "objectives": [
+        "Ein Programm als Folge von Anweisungen erklären.",
+        "Python-Code eingeben und ausführen.",
+        "Text und Zahlen mit print ausgeben, Anführungszeichen und Zeilenwechsel unterscheiden."
+      ],
+      "lessons": [
+        {
+          "title": "Was ist ein Programm?",
+          "objective": "Anweisungen von oben nach unten lesen.",
+          "explanation": "Ein Programm besteht aus Anweisungen. Der Interpreter führt sie normalerweise der Reihe nach aus. Tippe den Code in den Editor, starte ihn und vergleiche die Ausgabe. print ist eine eingebaute Funktion; runde Klammern umschließen ihren Inhalt. Eine Zeile mit # ist ein Kommentar und erzeugt keine Ausgabe.",
+          "example": {
+            "source": "# Mein erstes Programm\nprint(\"Hallo\")\nprint(\"Python\")",
+            "stdout": "Hallo\nPython\n",
+            "stdin": ""
+          },
+          "id": "py.de.beginner.m01.start.l1"
+        },
+        {
+          "title": "Text, Zahlen und Fehler",
+          "objective": "Strings und Zahlen auseinanderhalten.",
+          "explanation": "Text in Anführungszeichen heißt String. Die Zahl 4 und der Text \"4\" erscheinen hier gleich, sind aber unterschiedliche Werte. print kann mehrere Werte ausgeben; zwischen ihnen setzt es gewöhnlich ein Leerzeichen. Fehlermeldungen helfen beim Finden von Tippfehlern: schließende Klammer und passende Anführungszeichen prüfen.",
+          "example": {
+            "source": "print(\"Tag\", 4)\nprint(\"4\")",
+            "stdout": "Tag 4\n4\n",
+            "stdin": ""
+          },
+          "id": "py.de.beginner.m01.start.l2"
+        }
+      ],
+      "exercises": [
+        {
+          "title": "Begrüßung",
+          "prompt": "Gib genau zwei Zeilen aus: Hallo und Start. Verwende print.",
+          "starter": "",
+          "hints": [
+            "Verwende print zweimal.",
+            "Setze die Wörter in Anführungszeichen."
+          ],
+          "reference_solution": "print(\"Hallo\")\nprint(\"Start\")",
+          "tests": [
+            {
+              "stdin": "",
+              "stdout": "Hallo\nStart\n"
+            }
+          ],
+          "id": "py.de.beginner.m01.start.p1",
+          "role": "practice",
+          "comparison": "exact-lines-lf",
+          "evidence": "practice",
+          "timeout_ms": 2000,
+          "max_output_bytes": 4096,
+          "structural_requirements": [
+            {
+              "kind": "call-name",
+              "name": "print"
+            }
+          ]
+        },
+        {
+          "title": "Zeile ergänzen",
+          "prompt": "Ergänze eine Ausgabe, sodass zuerst Heute und darunter Morgen steht. Verwende print.",
+          "starter": "print(\"Heute\")\n",
+          "hints": [
+            "Die zweite Zeile kann genauso wie die erste aussehen."
+          ],
+          "reference_solution": "print(\"Heute\")\nprint(\"Morgen\")",
+          "tests": [
+            {
+              "stdin": "",
+              "stdout": "Heute\nMorgen\n"
+            }
+          ],
+          "id": "py.de.beginner.m01.start.p2",
+          "role": "practice",
+          "comparison": "exact-lines-lf",
+          "evidence": "practice",
+          "timeout_ms": 2000,
+          "max_output_bytes": 4096,
+          "structural_requirements": [
+            {
+              "kind": "call-name",
+              "name": "print"
+            }
+          ]
+        },
+        {
+          "title": "Programm läuft",
+          "prompt": "Gib in zwei Zeilen zuerst Willkommen und dann 42 aus. Verwende print.",
+          "starter": "",
+          "hints": [
+            "print mit Text, danach print mit Zahl."
+          ],
+          "reference_solution": "print(\"Willkommen\")\nprint(42)",
+          "tests": [
+            {
+              "stdin": "",
+              "stdout": "Willkommen\n42\n"
+            }
+          ],
+          "id": "py.de.beginner.m01.start.checkpoint",
+          "role": "checkpoint",
+          "comparison": "exact-lines-lf",
+          "evidence": "independent",
+          "timeout_ms": 2000,
+          "max_output_bytes": 4096,
+          "structural_requirements": [
+            {
+              "kind": "call-name",
+              "name": "print"
+            }
+          ]
+        },
+        {
+          "title": "Platzierung: Ausgabe",
+          "prompt": "Gib genau Blau und in der nächsten Zeile 7 aus. Verwende print.",
+          "starter": "",
+          "hints": [],
+          "reference_solution": "print(\"Blau\")\nprint(7)",
+          "tests": [
+            {
+              "stdin": "",
+              "stdout": "Blau\n7\n"
+            }
+          ],
+          "id": "py.de.beginner.m01.start.placement",
+          "role": "placement",
+          "comparison": "exact-lines-lf",
+          "evidence": "placement",
+          "timeout_ms": 2000,
+          "max_output_bytes": 4096,
+          "structural_requirements": [
+            {
+              "kind": "call-name",
+              "name": "print"
+            }
+          ]
+        },
+        {
+          "title": "Wiederholung: zwei Ausgaben",
+          "prompt": "Gib genau Montag und Dienstag in zwei Zeilen aus. Verwende print.",
+          "starter": "",
+          "hints": [
+            "Nutze zwei print-Aufrufe."
+          ],
+          "reference_solution": "print(\"Montag\")\nprint(\"Dienstag\")",
+          "tests": [
+            {
+              "stdin": "",
+              "stdout": "Montag\nDienstag\n"
+            }
+          ],
+          "id": "py.de.beginner.m01.start.review",
+          "role": "review",
+          "comparison": "exact-lines-lf",
+          "evidence": "independent",
+          "timeout_ms": 2000,
+          "max_output_bytes": 4096,
+          "structural_requirements": [
+            {
+              "kind": "call-name",
+              "name": "print"
+            }
+          ]
+        }
+      ],
+      "placement_question": {
+        "prompt": "Welche Ausgabe erzeugt print(\"A\") gefolgt von print(\"B\")?",
+        "choices": [
+          "AB in einer Zeile",
+          "A und B in zwei Zeilen",
+          "Keine Ausgabe"
+        ],
+        "correct": 1,
+        "explanation": "Jeder print-Aufruf endet normalerweise mit einem Zeilenwechsel.",
+        "id": "py.de.beginner.m01.start.question"
+      },
+      "retest_question": {
+        "prompt": "Was bedeutet # Kommentar in einer Python-Zeile?",
+        "choices": [
+          "Python überspringt den Kommentar.",
+          "Es druckt ein #.",
+          "Es beendet das Programm."
+        ],
+        "correct": 0,
+        "explanation": "Kommentare dienen Menschen und werden nicht ausgeführt.",
+        "id": "py.de.beginner.m01.start.retest-question"
+      }
+    },
+    {
+      "id": "py.de.beginner.m02.values",
+      "title": "Variablen und Datentypen",
+      "order": 2,
+      "prerequisites": [
+        "py.de.beginner.m01.start"
+      ],
+      "objectives": [
+        "Werte Namen zuweisen und ändern.",
+        "int, float, str und bool unterscheiden.",
+        "Werte umwandeln und Typfehler vermeiden."
+      ],
+      "lessons": [
+        {
+          "title": "Namen und Werte",
+          "objective": "Zuweisungen und Reihenfolge verstehen.",
+          "explanation": "Eine Variable ist ein Name für einen Wert. Mit = verknüpfst du einen Namen mit einem Wert. Bei neuer Zuweisung wird der Name neu gebunden. Ein Ausdruck, der zuvor berechnet wurde, ändert sich dadurch nicht rückwirkend. Variablennamen dürfen keine Leerzeichen enthalten.",
+          "example": {
+            "source": "anzahl = 3\npreis = 2\nsumme = anzahl * preis\nanzahl = 5\nprint(summe)\nprint(anzahl)",
+            "stdout": "6\n5\n",
+            "stdin": ""
+          },
+          "id": "py.de.beginner.m02.values.l1"
+        },
+        {
+          "title": "Typen und Umwandlung",
+          "objective": "Text und Zahlen passend verwenden.",
+          "explanation": "int steht für ganze Zahlen, float für Kommazahlen (Punkt schreiben), str für Text, bool für True oder False. Der gleiche Name kann später auf einen Wert anderen Typs verweisen. int(\"12\") liest den Text als ganze Zahl; str(12) macht Text daraus. \"2\" + \"3\" verkettet, 2 + 3 addiert. int(\"abc\") ist nicht möglich.",
+          "example": {
+            "source": "text = \"12\"\nprint(text + \"3\")\nprint(int(text) + 3)\nprint(str(5) + \" Stück\")",
+            "stdout": "123\n15\n5 Stück\n",
+            "stdin": ""
+          },
+          "id": "py.de.beginner.m02.values.l2"
+        }
+      ],
+      "exercises": [
+        {
+          "title": "Zuweisung",
+          "prompt": "Ergänze die Ausgabe, damit der neue Wert von punkte (8) ausgegeben wird.",
+          "starter": "punkte = 3\npunkte = 8\n",
+          "hints": [
+            "Gib den Variablennamen ohne Anführungszeichen aus."
+          ],
+          "reference_solution": "punkte = 3\npunkte = 8\nprint(punkte)",
+          "tests": [
+            {
+              "stdin": "",
+              "stdout": "8\n"
+            }
+          ],
+          "id": "py.de.beginner.m02.values.p1",
+          "role": "practice",
+          "comparison": "exact-lines-lf",
+          "evidence": "practice",
+          "timeout_ms": 2000,
+          "max_output_bytes": 4096,
+          "structural_requirements": [
+            {
+              "kind": "assignment",
+              "name": "punkte"
+            },
+            {
+              "kind": "call-name",
+              "name": "print"
+            }
+          ]
+        },
+        {
+          "title": "Typumwandlung",
+          "prompt": "Wandle text in eine ganze Zahl um, addiere 5 und gib 17 aus.",
+          "starter": "text = \"12\"\n",
+          "hints": [
+            "Verwende int(text)."
+          ],
+          "reference_solution": "text = \"12\"\nprint(int(text) + 5)",
+          "tests": [
+            {
+              "stdin": "",
+              "stdout": "17\n"
+            }
+          ],
+          "id": "py.de.beginner.m02.values.p2",
+          "role": "practice",
+          "comparison": "exact-lines-lf",
+          "evidence": "practice",
+          "timeout_ms": 2000,
+          "max_output_bytes": 4096
+        },
+        {
+          "title": "Werte zusammensetzen",
+          "prompt": "Setze name auf Mira, anzahl auf 3 und gib Mira 3 aus. Verwende beide Variablen.",
+          "starter": "",
+          "hints": [
+            "print kann zwei Werte getrennt durch Komma ausgeben."
+          ],
+          "reference_solution": "name = \"Mira\"\nanzahl = 3\nprint(name, anzahl)",
+          "tests": [
+            {
+              "stdin": "",
+              "stdout": "Mira 3\n"
+            }
+          ],
+          "id": "py.de.beginner.m02.values.checkpoint",
+          "role": "checkpoint",
+          "comparison": "exact-lines-lf",
+          "evidence": "independent",
+          "timeout_ms": 2000,
+          "max_output_bytes": 4096,
+          "structural_requirements": [
+            {
+              "kind": "assignment",
+              "name": "name"
+            },
+            {
+              "kind": "assignment",
+              "name": "anzahl"
+            },
+            {
+              "kind": "call-argument-name",
+              "name": "name",
+              "call": "print"
+            },
+            {
+              "kind": "call-argument-name",
+              "name": "anzahl",
+              "call": "print"
+            }
+          ]
+        },
+        {
+          "title": "Platzierung: Werte",
+          "prompt": "Wandle text in eine ganze Zahl um, addiere 8 und gib die Summe aus. Verwende int für die Umwandlung und + für die Addition.",
+          "starter": "text = \"15\"\n",
+          "hints": [],
+          "reference_solution": "text = \"15\"\nprint(int(text) + 8)",
+          "tests": [
+            {
+              "stdin": "",
+              "stdout": "23\n"
+            }
+          ],
+          "id": "py.de.beginner.m02.values.placement",
+          "role": "placement",
+          "comparison": "exact-lines-lf",
+          "evidence": "placement",
+          "timeout_ms": 2000,
+          "max_output_bytes": 4096,
+          "structural_requirements": [
+            {
+              "kind": "call-name",
+              "name": "int"
+            },
+            {
+              "kind": "binary-operation",
+              "name": "Add"
+            }
+          ]
+        },
+        {
+          "title": "Wiederholung: neuer Wert",
+          "prompt": "Weise x zunächst 2 und danach 9 zu. Gib den aktuellen Wert aus.",
+          "starter": "",
+          "hints": [
+            "Zuweisungen erfolgen von oben nach unten."
+          ],
+          "reference_solution": "x = 2\nx = 9\nprint(x)",
+          "tests": [
+            {
+              "stdin": "",
+              "stdout": "9\n"
+            }
+          ],
+          "id": "py.de.beginner.m02.values.review",
+          "role": "review",
+          "comparison": "exact-lines-lf",
+          "evidence": "independent",
+          "timeout_ms": 2000,
+          "max_output_bytes": 4096,
+          "structural_requirements": [
+            {
+              "kind": "assignment",
+              "name": "x"
+            },
+            {
+              "kind": "call-name",
+              "name": "print"
+            }
+          ]
+        }
+      ],
+      "placement_question": {
+        "prompt": "Was ergibt int(\"4\") + 2?",
+        "choices": [
+          "42",
+          "6",
+          "Typfehler"
+        ],
+        "correct": 1,
+        "explanation": "int wandelt den String in eine Zahl um; danach wird addiert.",
+        "id": "py.de.beginner.m02.values.question"
+      },
+      "retest_question": {
+        "prompt": "Was ergibt \"7\" + \"2\"?",
+        "choices": [
+          "9",
+          "72",
+          "Fehler"
+        ],
+        "correct": 1,
+        "explanation": "Zwei Strings werden verbunden.",
+        "id": "py.de.beginner.m02.values.retest-question"
+      }
+    },
+    {
+      "id": "py.de.beginner.m03.arithmetic",
+      "title": "Rechnen und Operatoren",
+      "order": 3,
+      "prerequisites": [
+        "py.de.beginner.m02.values"
+      ],
+      "objectives": [
+        "Addition, Subtraktion, Multiplikation und Division anwenden.",
+        "Ganzzahldivision und Rest unterscheiden.",
+        "Ausdrücke mit Klammern strukturieren und Grenzfälle verstehen."
+      ],
+      "lessons": [
+        {
+          "title": "Grundrechenarten",
+          "objective": "Rechenreihenfolge verstehen.",
+          "explanation": "+ und - addieren und subtrahieren, * und / multiplizieren und dividieren. ** ist Potenzieren. Multiplikation/Division gehen vor Addition/Subtraktion; Klammern ändern die Reihenfolge. / liefert einen float; durch 0 teilen führt zu ZeroDivisionError.",
+          "example": {
+            "source": "print(2 + 3 * 4)\nprint((2 + 3) * 4)\nprint(5 / 2)",
+            "stdout": "14\n20\n2.5\n",
+            "stdin": ""
+          },
+          "id": "py.de.beginner.m03.arithmetic.l1"
+        },
+        {
+          "title": "Gruppen und Rest",
+          "objective": "Ganzzahlige Division und Modulo nutzen.",
+          "explanation": "// rundet den Quotienten nach unten; % liefert den zugehörigen Rest. Bei positiven ganzen Zahlen ist der Rest nicht negativ und kleiner als der Divisor. Beispiel: 17 Objekte in Vierergruppen: 4 Gruppen, 1 Objekt übrig. Bei negativen Zahlen ist // nicht Abrunden in Richtung Null.",
+          "example": {
+            "source": "print(17 // 4)\nprint(17 % 4)\nprint(-5 // 2)",
+            "stdout": "4\n1\n-3\n",
+            "stdin": ""
+          },
+          "id": "py.de.beginner.m03.arithmetic.l2"
+        }
+      ],
+      "exercises": [
+        {
+          "title": "Flächenrechnung",
+          "prompt": "Berechne die Fläche 7 mal 4 und gib die Zahl aus.",
+          "starter": "breite = 7\nhoehe = 4\n",
+          "hints": [
+            "Multipliziere die Werte."
+          ],
+          "reference_solution": "breite = 7\nhoehe = 4\nprint(breite * hoehe)",
+          "tests": [
+            {
+              "stdin": "",
+              "stdout": "28\n"
+            }
+          ],
+          "id": "py.de.beginner.m03.arithmetic.p1",
+          "role": "practice",
+          "comparison": "exact-lines-lf",
+          "evidence": "practice",
+          "timeout_ms": 2000,
+          "max_output_bytes": 4096
+        },
+        {
+          "title": "Packungen",
+          "prompt": "23 Stifte werden in 5er-Packungen gepackt. Gib ganze Packungen und übrige Stifte in einer Zeile aus.",
+          "starter": "stifte = 23\n",
+          "hints": [
+            "// liefert ganze Gruppen; % den Rest."
+          ],
+          "reference_solution": "stifte = 23\nprint(stifte // 5, stifte % 5)",
+          "tests": [
+            {
+              "stdin": "",
+              "stdout": "4 3\n"
+            }
+          ],
+          "id": "py.de.beginner.m03.arithmetic.p2",
+          "role": "practice",
+          "comparison": "exact-lines-lf",
+          "evidence": "practice",
+          "timeout_ms": 2000,
+          "max_output_bytes": 4096
+        },
+        {
+          "title": "Zeit umrechnen",
+          "prompt": "Wandle die fest vorgegebenen 3672 Sekunden in Stunden, Minuten und Sekunden um. Gib 3 Zahlen aus. Verwende // und % für die Berechnung.",
+          "starter": "sekunden_gesamt = 3672\n",
+          "hints": [
+            "Eine Stunde hat 3600 Sekunden.",
+            "Den Rest nach Stunden nochmals in Minuten und Sekunden teilen."
+          ],
+          "reference_solution": "sekunden_gesamt = 3672\nprint(sekunden_gesamt // 3600, sekunden_gesamt % 3600 // 60, sekunden_gesamt % 60)",
+          "tests": [
+            {
+              "stdin": "",
+              "stdout": "1 1 12\n"
+            }
+          ],
+          "id": "py.de.beginner.m03.arithmetic.checkpoint",
+          "role": "checkpoint",
+          "comparison": "exact-lines-lf",
+          "evidence": "independent",
+          "timeout_ms": 2000,
+          "max_output_bytes": 4096,
+          "structural_requirements": [
+            {
+              "kind": "binary-operation",
+              "name": "FloorDiv"
+            },
+            {
+              "kind": "binary-operation",
+              "name": "Mod"
+            }
+          ]
+        },
+        {
+          "title": "Platzierung: Gruppen",
+          "prompt": "Berechne aus den vorgegebenen 29 Flaschen ganze Sechserkisten und Rest, getrennt durch ein Leerzeichen. Verwende // und % für die Berechnung.",
+          "starter": "flaschen = 29\n",
+          "hints": [],
+          "reference_solution": "flaschen = 29\nprint(flaschen // 6, flaschen % 6)",
+          "tests": [
+            {
+              "stdin": "",
+              "stdout": "4 5\n"
+            }
+          ],
+          "id": "py.de.beginner.m03.arithmetic.placement",
+          "role": "placement",
+          "comparison": "exact-lines-lf",
+          "evidence": "placement",
+          "timeout_ms": 2000,
+          "max_output_bytes": 4096,
+          "structural_requirements": [
+            {
+              "kind": "binary-operation",
+              "name": "FloorDiv"
+            },
+            {
+              "kind": "binary-operation",
+              "name": "Mod"
+            }
+          ]
+        },
+        {
+          "title": "Wiederholung: Klammern",
+          "prompt": "Berechne (4 + 2) mal 3 und gib das Ergebnis aus. Schreibe die Rechnung als Ausdruck mit + und *.",
+          "starter": "",
+          "hints": [
+            "Klammern zuerst berechnen."
+          ],
+          "reference_solution": "print((4+2)*3)",
+          "tests": [
+            {
+              "stdin": "",
+              "stdout": "18\n"
+            }
+          ],
+          "id": "py.de.beginner.m03.arithmetic.review",
+          "role": "review",
+          "comparison": "exact-lines-lf",
+          "evidence": "independent",
+          "timeout_ms": 2000,
+          "max_output_bytes": 4096,
+          "structural_requirements": [
+            {
+              "kind": "binary-operation",
+              "name": "Add"
+            },
+            {
+              "kind": "binary-operation",
+              "name": "Mult"
+            }
+          ]
+        }
+      ],
+      "placement_question": {
+        "prompt": "Was ergibt 19 % 6?",
+        "choices": [
+          "3",
+          "1",
+          "3.166"
+        ],
+        "correct": 1,
+        "explanation": "Drei Sechsergruppen ergeben 18; Rest 1.",
+        "id": "py.de.beginner.m03.arithmetic.question"
+      },
+      "retest_question": {
+        "prompt": "Was ergibt 14 // 4?",
+        "choices": [
+          "3",
+          "3.5",
+          "2"
+        ],
+        "correct": 0,
+        "explanation": "Die Ganzzahldivision liefert den abgerundeten Quotienten.",
+        "id": "py.de.beginner.m03.arithmetic.retest-question"
+      }
+    },
+    {
+      "id": "py.de.beginner.m04.input",
+      "title": "Eingabe und Ausgabe",
+      "order": 4,
+      "prerequisites": [
+        "py.de.beginner.m03.arithmetic"
+      ],
+      "objectives": [
+        "Eingaben mit input lesen.",
+        "Eingaben in int oder float konvertieren.",
+        "Ausgabe aus mehreren Eingabewerten berechnen."
+      ],
+      "lessons": [
+        {
+          "title": "Eingabe aus dem Terminal",
+          "objective": "input liest eine Textzeile.",
+          "explanation": "input() wartet, bis eine Eingabe bestätigt wird. Die Rückgabe ist immer ein String, auch bei eingegebenen Ziffern. Ohne Textargument erscheint keine zusätzliche Eingabeaufforderung. In diesen Aufgaben werden Eingaben als Testdaten bereitgestellt; gib nur das verlangte Ergebnis aus.",
+          "example": {
+            "source": "name = input()\nprint(\"Hallo\", name)",
+            "stdin": "Alex\n",
+            "stdout": "Hallo Alex\n"
+          },
+          "id": "py.de.beginner.m04.input.l1"
+        },
+        {
+          "title": "Eingaben rechnen",
+          "objective": "Zahlen aus Text umwandeln.",
+          "explanation": "int(input()) liest eine ganze Zahl. float(input()) liest eine Zahl mit Dezimalpunkt. Ein Komma ist in Python kein Dezimaltrennzeichen. Lies bei mehreren Werten jede Eingabe in einer eigenen Zeile. Ein ungültiger Wert führt zu ValueError; Fehlerbehandlung lernst du später.",
+          "example": {
+            "source": "anzahl = int(input())\npreis = float(input())\nprint(anzahl * preis)",
+            "stdin": "5\n2.5\n",
+            "stdout": "12.5\n"
+          },
+          "id": "py.de.beginner.m04.input.l2"
+        }
+      ],
+      "exercises": [
+        {
+          "title": "Begrüßung mit Eingabe",
+          "prompt": "Lies einen Namen, gib Hallo und den Namen mit Leerzeichen aus.",
+          "starter": "",
+          "hints": [
+            "name = input()",
+            "print kann zwei Werte ausgeben."
+          ],
+          "reference_solution": "name = input()\nprint(\"Hallo\", name)",
+          "tests": [
+            {
+              "stdin": "Ada\n",
+              "stdout": "Hallo Ada\n"
+            },
+            {
+              "stdin": "Lin\n",
+              "stdout": "Hallo Lin\n"
+            },
+            {
+              "stdin": "Nora May\n",
+              "stdout": "Hallo Nora May\n"
+            }
+          ],
+          "id": "py.de.beginner.m04.input.p1",
+          "role": "practice",
+          "comparison": "exact-lines-lf",
+          "evidence": "practice",
+          "timeout_ms": 2000,
+          "max_output_bytes": 4096
+        },
+        {
+          "title": "Doppelte Zahl",
+          "prompt": "Lies eine ganze Zahl und gib das Doppelte aus.",
+          "starter": "",
+          "hints": [
+            "Wandle mit int um."
+          ],
+          "reference_solution": "zahl = int(input())\nprint(zahl * 2)",
+          "tests": [
+            {
+              "stdin": "5\n",
+              "stdout": "10\n"
+            },
+            {
+              "stdin": "0\n",
+              "stdout": "0\n"
+            },
+            {
+              "stdin": "-4\n",
+              "stdout": "-8\n"
+            }
+          ],
+          "id": "py.de.beginner.m04.input.p2",
+          "role": "practice",
+          "comparison": "exact-lines-lf",
+          "evidence": "practice",
+          "timeout_ms": 2000,
+          "max_output_bytes": 4096
+        },
+        {
+          "title": "Gesamtpreis",
+          "prompt": "Lies Stückzahl (int), dann Stückpreis (float) aus je einer Zeile. Gib das Produkt als Python-float aus.",
+          "starter": "",
+          "hints": [
+            "Nutze zwei input-Aufrufe.",
+            "Zuerst int, danach float."
+          ],
+          "reference_solution": "anzahl = int(input())\npreis = float(input())\nprint(anzahl * preis)",
+          "tests": [
+            {
+              "stdin": "3\n2.5\n",
+              "stdout": "7.5\n"
+            },
+            {
+              "stdin": "0\n5.0\n",
+              "stdout": "0.0\n"
+            },
+            {
+              "stdin": "4\n1.25\n",
+              "stdout": "5.0\n"
+            }
+          ],
+          "id": "py.de.beginner.m04.input.checkpoint",
+          "role": "checkpoint",
+          "comparison": "exact-lines-lf",
+          "evidence": "independent",
+          "timeout_ms": 2000,
+          "max_output_bytes": 4096
+        },
+        {
+          "title": "Platzierung: zwei Eingaben",
+          "prompt": "Lies zwei ganze Zahlen aus zwei Zeilen und gib ihre Summe aus.",
+          "starter": "",
+          "hints": [],
+          "reference_solution": "a = int(input())\nb = int(input())\nprint(a+b)",
+          "tests": [
+            {
+              "stdin": "2\n5\n",
+              "stdout": "7\n"
+            },
+            {
+              "stdin": "-2\n2\n",
+              "stdout": "0\n"
+            },
+            {
+              "stdin": "0\n0\n",
+              "stdout": "0\n"
+            },
+            {
+              "stdin": "30\n7\n",
+              "stdout": "37\n"
+            }
+          ],
+          "id": "py.de.beginner.m04.input.placement",
+          "role": "placement",
+          "comparison": "exact-lines-lf",
+          "evidence": "placement",
+          "timeout_ms": 2000,
+          "max_output_bytes": 4096
+        },
+        {
+          "title": "Wiederholung: Länge",
+          "prompt": "Lies eine ganze Zahl für die Seitenlänge und gib den Umfang eines Quadrats aus.",
+          "starter": "",
+          "hints": [
+            "Vier gleich lange Seiten."
+          ],
+          "reference_solution": "seite = int(input())\nprint(4*seite)",
+          "tests": [
+            {
+              "stdin": "3\n",
+              "stdout": "12\n"
+            },
+            {
+              "stdin": "10\n",
+              "stdout": "40\n"
+            },
+            {
+              "stdin": "0\n",
+              "stdout": "0\n"
+            }
+          ],
+          "id": "py.de.beginner.m04.input.review",
+          "role": "review",
+          "comparison": "exact-lines-lf",
+          "evidence": "independent",
+          "timeout_ms": 2000,
+          "max_output_bytes": 4096
+        }
+      ],
+      "placement_question": {
+        "prompt": "Welchen Typ hat input(), wenn 42 eingegeben wird?",
+        "choices": [
+          "int",
+          "str",
+          "float"
+        ],
+        "correct": 1,
+        "explanation": "input liefert Text; Zahlen müssen ausdrücklich konvertiert werden.",
+        "id": "py.de.beginner.m04.input.question"
+      },
+      "retest_question": {
+        "prompt": "Welche Zeile liest eine ganze Zahl ein?",
+        "choices": [
+          "input()",
+          "int(input())",
+          "print(input())"
+        ],
+        "correct": 1,
+        "explanation": "int konvertiert gelesenen Text.",
+        "id": "py.de.beginner.m04.input.retest-question"
+      }
+    },
+    {
+      "id": "py.de.beginner.m05.conditions",
+      "title": "Bedingungen und Entscheidungen",
+      "order": 5,
+      "prerequisites": [
+        "py.de.beginner.m04.input"
+      ],
+      "objectives": [
+        "Vergleichsoperatoren und boolesche Werte verstehen.",
+        "if, elif, else richtig einrücken.",
+        "Grenzen mit gezielten Testfällen prüfen."
+      ],
+      "lessons": [
+        {
+          "title": "Vergleiche",
+          "objective": "Ausdrücke vergleichen.",
+          "explanation": "== prüft Gleichheit, != Ungleichheit, < und > Größen, <= und >= schließen die Grenze ein. = ist Zuweisung. Das Ergebnis eines Vergleichs ist True oder False. and erfordert beide Bedingungen, or mindestens eine, not kehrt den Wahrheitswert um.",
+          "example": {
+            "source": "print(7 == 7)\nprint(7 < 7)\nprint(7 >= 7 and 7 < 10)",
+            "stdout": "True\nFalse\nTrue\n",
+            "stdin": ""
+          },
+          "id": "py.de.beginner.m05.conditions.l1"
+        },
+        {
+          "title": "Verzweigung",
+          "objective": "Die passende Anweisung ausführen.",
+          "explanation": "if führt einen eingerückten Block aus, wenn die Bedingung wahr ist. Mit elif prüfst du eine weitere Bedingung, falls zuvor keine zutraf; else ist der übrige Fall. Der Doppelpunkt eröffnet den Block. Üblich sind vier Leerzeichen. Grenzen einzeln testen.",
+          "example": {
+            "source": "wert = 10\nif wert < 10:\n    print(\"klein\")\nelif wert == 10:\n    print(\"gleich\")\nelse:\n    print(\"groß\")",
+            "stdout": "gleich\n",
+            "stdin": ""
+          },
+          "id": "py.de.beginner.m05.conditions.l2"
+        }
+      ],
+      "exercises": [
+        {
+          "title": "Vorzeichen",
+          "prompt": "Lies eine ganze Zahl. Gib positiv, null oder negativ aus.",
+          "starter": "",
+          "hints": [
+            "Prüfe > 0 und == 0."
+          ],
+          "reference_solution": "x=int(input())\nif x>0:\n    print(\"positiv\")\nelif x==0:\n    print(\"null\")\nelse:\n    print(\"negativ\")",
+          "tests": [
+            {
+              "stdin": "1\n",
+              "stdout": "positiv\n"
+            },
+            {
+              "stdin": "0\n",
+              "stdout": "null\n"
+            },
+            {
+              "stdin": "-1\n",
+              "stdout": "negativ\n"
+            }
+          ],
+          "id": "py.de.beginner.m05.conditions.p1",
+          "role": "practice",
+          "comparison": "exact-lines-lf",
+          "evidence": "practice",
+          "timeout_ms": 2000,
+          "max_output_bytes": 4096
+        },
+        {
+          "title": "Gerade Zahl",
+          "prompt": "Lies eine ganze Zahl. Gib gerade aus, wenn sie ohne Rest durch 2 teilbar ist, sonst ungerade.",
+          "starter": "",
+          "hints": [
+            "x % 2 == 0 prüft den Rest."
+          ],
+          "reference_solution": "x=int(input())\nif x%2==0:\n    print(\"gerade\")\nelse:\n    print(\"ungerade\")",
+          "tests": [
+            {
+              "stdin": "0\n",
+              "stdout": "gerade\n"
+            },
+            {
+              "stdin": "3\n",
+              "stdout": "ungerade\n"
+            },
+            {
+              "stdin": "-2\n",
+              "stdout": "gerade\n"
+            }
+          ],
+          "id": "py.de.beginner.m05.conditions.p2",
+          "role": "practice",
+          "comparison": "exact-lines-lf",
+          "evidence": "practice",
+          "timeout_ms": 2000,
+          "max_output_bytes": 4096
+        },
+        {
+          "title": "Versandstufe",
+          "prompt": "Lies eine nichtnegative ganze Anzahl. 0–4: klein; 5–9: mittel; ab 10: gross. Gib genau das Wort aus.",
+          "starter": "",
+          "hints": [
+            "Prüfe zuerst die untere Grenze.",
+            "elif wird nur geprüft, wenn if falsch war."
+          ],
+          "reference_solution": "n=int(input())\nif n<5:\n    print(\"klein\")\nelif n<10:\n    print(\"mittel\")\nelse:\n    print(\"gross\")",
+          "tests": [
+            {
+              "stdin": "0\n",
+              "stdout": "klein\n"
+            },
+            {
+              "stdin": "4\n",
+              "stdout": "klein\n"
+            },
+            {
+              "stdin": "5\n",
+              "stdout": "mittel\n"
+            },
+            {
+              "stdin": "9\n",
+              "stdout": "mittel\n"
+            },
+            {
+              "stdin": "10\n",
+              "stdout": "gross\n"
+            },
+            {
+              "stdin": "17\n",
+              "stdout": "gross\n"
+            }
+          ],
+          "id": "py.de.beginner.m05.conditions.checkpoint",
+          "role": "checkpoint",
+          "comparison": "exact-lines-lf",
+          "evidence": "independent",
+          "timeout_ms": 2000,
+          "max_output_bytes": 4096
+        },
+        {
+          "title": "Platzierung: Eintrittsklasse",
+          "prompt": "Lies ein Alter (0–120). Unter 6: frei, 6–17: kind, ab 18: erwachsen. Gib genau das Wort aus.",
+          "starter": "",
+          "hints": [],
+          "reference_solution": "alter=int(input())\nif alter<6:\n    print(\"frei\")\nelif alter<18:\n    print(\"kind\")\nelse:\n    print(\"erwachsen\")",
+          "tests": [
+            {
+              "stdin": "0\n",
+              "stdout": "frei\n"
+            },
+            {
+              "stdin": "5\n",
+              "stdout": "frei\n"
+            },
+            {
+              "stdin": "6\n",
+              "stdout": "kind\n"
+            },
+            {
+              "stdin": "17\n",
+              "stdout": "kind\n"
+            },
+            {
+              "stdin": "18\n",
+              "stdout": "erwachsen\n"
+            },
+            {
+              "stdin": "80\n",
+              "stdout": "erwachsen\n"
+            }
+          ],
+          "id": "py.de.beginner.m05.conditions.placement",
+          "role": "placement",
+          "comparison": "exact-lines-lf",
+          "evidence": "placement",
+          "timeout_ms": 2000,
+          "max_output_bytes": 4096
+        },
+        {
+          "title": "Wiederholung: Bereich",
+          "prompt": "Lies x. Gib innen aus für 2 bis 7 einschließlich, sonst aussen.",
+          "starter": "",
+          "hints": [
+            "Zwei Vergleiche mit and verbinden."
+          ],
+          "reference_solution": "x=int(input())\nif 2<=x<=7:\n    print(\"innen\")\nelse:\n    print(\"aussen\")",
+          "tests": [
+            {
+              "stdin": "1\n",
+              "stdout": "aussen\n"
+            },
+            {
+              "stdin": "2\n",
+              "stdout": "innen\n"
+            },
+            {
+              "stdin": "7\n",
+              "stdout": "innen\n"
+            },
+            {
+              "stdin": "8\n",
+              "stdout": "aussen\n"
+            }
+          ],
+          "id": "py.de.beginner.m05.conditions.review",
+          "role": "review",
+          "comparison": "exact-lines-lf",
+          "evidence": "independent",
+          "timeout_ms": 2000,
+          "max_output_bytes": 4096
+        }
+      ],
+      "placement_question": {
+        "prompt": "Welche Bedingung ist bei genau 5 wahr?",
+        "choices": [
+          "x < 5",
+          "x <= 5",
+          "x > 5"
+        ],
+        "correct": 1,
+        "explanation": "<= schließt die Grenze ein.",
+        "id": "py.de.beginner.m05.conditions.question"
+      },
+      "retest_question": {
+        "prompt": "Bei x=9: Welche Bedingung ist falsch?",
+        "choices": [
+          "x>=9",
+          "x<9",
+          "x==9"
+        ],
+        "correct": 1,
+        "explanation": "< schließt Gleichheit aus.",
+        "id": "py.de.beginner.m05.conditions.retest-question"
+      }
+    },
+    {
+      "id": "py.de.beginner.m06.loops",
+      "title": "Schleifen und Wiederholung",
+      "order": 6,
+      "prerequisites": [
+        "py.de.beginner.m05.conditions"
+      ],
+      "objectives": [
+        "for und range verwenden.",
+        "Akkumulatoren aufbauen.",
+        "while mit erreichbarer Abbruchbedingung einsetzen."
+      ],
+      "lessons": [
+        {
+          "title": "for und range",
+          "objective": "Eine feste Anzahl wiederholen.",
+          "explanation": "for läuft über Werte eines Iterierbaren. range(3) liefert 0, 1, 2; das Ende ist ausgeschlossen. range(1, 4) liefert 1, 2, 3. Eine eingerückte Anweisung gehört zur Schleife. Der Schleifenname erhält nacheinander die Werte.",
+          "example": {
+            "source": "for i in range(1, 4):\n    print(i)",
+            "stdout": "1\n2\n3\n",
+            "stdin": ""
+          },
+          "id": "py.de.beginner.m06.loops.l1"
+        },
+        {
+          "title": "while und Akkumulator",
+          "objective": "Wiederholen bis eine Bedingung falsch ist.",
+          "explanation": "while prüft vor jeder Runde eine Bedingung. Ändere die beteiligte Variable, damit die Bedingung irgendwann falsch wird. Ein Akkumulator sammelt Werte, z. B. summe = summe + i oder summe += i. Eine Endlosschleife ist ein Fehler, den du mit Stop beenden können musst.",
+          "example": {
+            "source": "n=3\nsumme=0\nwhile n>0:\n    summe+=n\n    n-=1\nprint(summe)",
+            "stdout": "6\n",
+            "stdin": ""
+          },
+          "id": "py.de.beginner.m06.loops.l2"
+        }
+      ],
+      "exercises": [
+        {
+          "title": "Zählen",
+          "prompt": "Lies n zwischen 0 und 20. Gib 1 bis n je auf einer Zeile aus; bei 0 keine Ausgabe.",
+          "starter": "",
+          "hints": [
+            "range(1,n+1)"
+          ],
+          "reference_solution": "n=int(input())\nfor i in range(1,n+1):\n    print(i)",
+          "tests": [
+            {
+              "stdin": "3\n",
+              "stdout": "1\n2\n3\n"
+            },
+            {
+              "stdin": "0\n",
+              "stdout": ""
+            },
+            {
+              "stdin": "1\n",
+              "stdout": "1\n"
+            }
+          ],
+          "id": "py.de.beginner.m06.loops.p1",
+          "role": "practice",
+          "comparison": "exact-lines-lf",
+          "evidence": "practice",
+          "timeout_ms": 2000,
+          "max_output_bytes": 4096
+        },
+        {
+          "title": "Summe",
+          "prompt": "Lies n zwischen 0 und 100, summiere 1 bis n, gib nur die Summe aus.",
+          "starter": "",
+          "hints": [
+            "Starte summe=0.",
+            "Addiere jeden Schleifenwert."
+          ],
+          "reference_solution": "n=int(input())\nsumme=0\nfor i in range(1,n+1):\n    summe+=i\nprint(summe)",
+          "tests": [
+            {
+              "stdin": "4\n",
+              "stdout": "10\n"
+            },
+            {
+              "stdin": "0\n",
+              "stdout": "0\n"
+            },
+            {
+              "stdin": "10\n",
+              "stdout": "55\n"
+            }
+          ],
+          "id": "py.de.beginner.m06.loops.p2",
+          "role": "practice",
+          "comparison": "exact-lines-lf",
+          "evidence": "practice",
+          "timeout_ms": 2000,
+          "max_output_bytes": 4096
+        },
+        {
+          "title": "Countdown",
+          "prompt": "Lies n zwischen 0 und 20, gib n bis 0 jeweils in eigener Zeile aus.",
+          "starter": "",
+          "hints": [
+            "while n >= 0, dann n um 1 verringern."
+          ],
+          "reference_solution": "n=int(input())\nwhile n>=0:\n    print(n)\n    n-=1",
+          "tests": [
+            {
+              "stdin": "3\n",
+              "stdout": "3\n2\n1\n0\n"
+            },
+            {
+              "stdin": "0\n",
+              "stdout": "0\n"
+            },
+            {
+              "stdin": "2\n",
+              "stdout": "2\n1\n0\n"
+            }
+          ],
+          "id": "py.de.beginner.m06.loops.checkpoint",
+          "role": "checkpoint",
+          "comparison": "exact-lines-lf",
+          "evidence": "independent",
+          "timeout_ms": 2000,
+          "max_output_bytes": 4096
+        },
+        {
+          "title": "Platzierung: Vielfache",
+          "prompt": "Lies n zwischen 0 und 20, gib die ersten n positiven Vielfachen von 3 zeilenweise aus.",
+          "starter": "",
+          "hints": [],
+          "reference_solution": "n=int(input())\nfor i in range(1,n+1):\n    print(i*3)",
+          "tests": [
+            {
+              "stdin": "0\n",
+              "stdout": ""
+            },
+            {
+              "stdin": "1\n",
+              "stdout": "3\n"
+            },
+            {
+              "stdin": "4\n",
+              "stdout": "3\n6\n9\n12\n"
+            }
+          ],
+          "id": "py.de.beginner.m06.loops.placement",
+          "role": "placement",
+          "comparison": "exact-lines-lf",
+          "evidence": "placement",
+          "timeout_ms": 2000,
+          "max_output_bytes": 4096
+        },
+        {
+          "title": "Wiederholung: gerade Summe",
+          "prompt": "Lies n zwischen 0 und 30. Summiere alle geraden Zahlen von 0 bis n einschließlich und gib die Summe aus.",
+          "starter": "",
+          "hints": [
+            "range(0,n+1,2)"
+          ],
+          "reference_solution": "n=int(input())\nsumme=0\nfor i in range(0,n+1,2):\n    summe+=i\nprint(summe)",
+          "tests": [
+            {
+              "stdin": "7\n",
+              "stdout": "12\n"
+            },
+            {
+              "stdin": "0\n",
+              "stdout": "0\n"
+            },
+            {
+              "stdin": "8\n",
+              "stdout": "20\n"
+            }
+          ],
+          "id": "py.de.beginner.m06.loops.review",
+          "role": "review",
+          "comparison": "exact-lines-lf",
+          "evidence": "independent",
+          "timeout_ms": 2000,
+          "max_output_bytes": 4096
+        }
+      ],
+      "placement_question": {
+        "prompt": "Welche Werte liefert range(2,5)?",
+        "choices": [
+          "2,3,4",
+          "2,3,4,5",
+          "0,1,2,3,4"
+        ],
+        "correct": 0,
+        "explanation": "Die obere Grenze ist ausgeschlossen.",
+        "id": "py.de.beginner.m06.loops.question"
+      },
+      "retest_question": {
+        "prompt": "Wird der Körper von while n>0 bei n=0 ausgeführt?",
+        "choices": [
+          "Einmal",
+          "Nein",
+          "Dreimal"
+        ],
+        "correct": 1,
+        "explanation": "while prüft die Bedingung vor dem Körper.",
+        "id": "py.de.beginner.m06.loops.retest-question"
+      }
+    },
+    {
+      "id": "py.de.beginner.m07.strings",
+      "title": "Zeichenketten",
+      "order": 7,
+      "prerequisites": [
+        "py.de.beginner.m06.loops"
+      ],
+      "objectives": [
+        "Länge, Indizes und Ausschnitte verstehen.",
+        "Textmethoden und f-Strings anwenden.",
+        "Sichere Behandlung leerer Texte."
+      ],
+      "lessons": [
+        {
+          "title": "Index und Länge",
+          "objective": "Text als Folge von Zeichen behandeln.",
+          "explanation": "len(text) zählt Zeichen. Der erste Index ist 0, der letzte ist -1 oder len(text)-1. text[1:3] enthält Zeichen 1 und 2, das Ende ist ausgeschlossen. Der Zugriff text[0] ist bei leerem Text nicht möglich. Strings sind unveränderlich.",
+          "example": {
+            "source": "wort=\"Karte\"\nprint(len(wort))\nprint(wort[0], wort[-1])\nprint(wort[1:3])",
+            "stdout": "5\nK e\nar\n",
+            "stdin": ""
+          },
+          "id": "py.de.beginner.m07.strings.l1"
+        },
+        {
+          "title": "Textmethoden",
+          "objective": "Strings in neue Strings umformen.",
+          "explanation": "strip entfernt äußere Leerzeichen, lower wandelt in Kleinbuchstaben, upper in Großbuchstaben, replace ersetzt Textteile. Jede Methode gibt einen neuen String zurück. f-Strings setzen Werte in geschweifte Klammern ein.",
+          "example": {
+            "source": "name=\"  Ada  \"\nname=name.strip().upper()\nprint(f\"Hallo {name}!\")",
+            "stdout": "Hallo ADA!\n",
+            "stdin": ""
+          },
+          "id": "py.de.beginner.m07.strings.l2"
+        }
+      ],
+      "exercises": [
+        {
+          "title": "Textlänge",
+          "prompt": "Lies eine Textzeile, gib Zeichenanzahl aus, Leerzeichen zählen mit.",
+          "starter": "",
+          "hints": [
+            "len zählt Zeichen."
+          ],
+          "reference_solution": "print(len(input()))",
+          "tests": [
+            {
+              "stdin": "abc\n",
+              "stdout": "3\n"
+            },
+            {
+              "stdin": "\n",
+              "stdout": "0\n"
+            },
+            {
+              "stdin": "a b\n",
+              "stdout": "3\n"
+            }
+          ],
+          "id": "py.de.beginner.m07.strings.p1",
+          "role": "practice",
+          "comparison": "exact-lines-lf",
+          "evidence": "practice",
+          "timeout_ms": 2000,
+          "max_output_bytes": 4096
+        },
+        {
+          "title": "Saubere Namen",
+          "prompt": "Lies eine Textzeile, entferne äußere Leerzeichen und wandle in Kleinbuchstaben um.",
+          "starter": "",
+          "hints": [
+            "strip und lower."
+          ],
+          "reference_solution": "print(input().strip().lower())",
+          "tests": [
+            {
+              "stdin": "  HALLO  \n",
+              "stdout": "hallo\n"
+            },
+            {
+              "stdin": " ÄÖ \n",
+              "stdout": "äö\n"
+            },
+            {
+              "stdin": "  \n",
+              "stdout": "\n"
+            }
+          ],
+          "id": "py.de.beginner.m07.strings.p2",
+          "role": "practice",
+          "comparison": "exact-lines-lf",
+          "evidence": "practice",
+          "timeout_ms": 2000,
+          "max_output_bytes": 4096
+        },
+        {
+          "title": "Erstes und letztes Zeichen",
+          "prompt": "Lies Text. Falls leer, gib leer aus. Sonst gib erstes und letztes Zeichen mit Leerzeichen dazwischen aus.",
+          "starter": "",
+          "hints": [
+            "Vor Indizierung prüfen, ob Text leer ist."
+          ],
+          "reference_solution": "s=input()\nif s:\n    print(s[0],s[-1])\nelse:\n    print(\"leer\")",
+          "tests": [
+            {
+              "stdin": "\n",
+              "stdout": "leer\n"
+            },
+            {
+              "stdin": "a\n",
+              "stdout": "a a\n"
+            },
+            {
+              "stdin": "Hallo\n",
+              "stdout": "H o\n"
+            }
+          ],
+          "id": "py.de.beginner.m07.strings.checkpoint",
+          "role": "checkpoint",
+          "comparison": "exact-lines-lf",
+          "evidence": "independent",
+          "timeout_ms": 2000,
+          "max_output_bytes": 4096
+        },
+        {
+          "title": "Platzierung: Textformat",
+          "prompt": "Lies einen Namen, entferne äußere Leerzeichen, gib seine Großbuchstabenversion aus.",
+          "starter": "",
+          "hints": [],
+          "reference_solution": "print(input().strip().upper())",
+          "tests": [
+            {
+              "stdin": " Ada \n",
+              "stdout": "ADA\n"
+            },
+            {
+              "stdin": "\n",
+              "stdout": "\n"
+            },
+            {
+              "stdin": "Mia\n",
+              "stdout": "MIA\n"
+            }
+          ],
+          "id": "py.de.beginner.m07.strings.placement",
+          "role": "placement",
+          "comparison": "exact-lines-lf",
+          "evidence": "placement",
+          "timeout_ms": 2000,
+          "max_output_bytes": 4096
+        },
+        {
+          "title": "Wiederholung: Ausschnitt",
+          "prompt": "Lies Text und gib bis zu die ersten drei Zeichen aus.",
+          "starter": "",
+          "hints": [
+            "Ein Slice ist auch bei kurzem Text erlaubt."
+          ],
+          "reference_solution": "print(input()[:3])",
+          "tests": [
+            {
+              "stdin": "abcdef\n",
+              "stdout": "abc\n"
+            },
+            {
+              "stdin": "x\n",
+              "stdout": "x\n"
+            },
+            {
+              "stdin": "\n",
+              "stdout": "\n"
+            }
+          ],
+          "id": "py.de.beginner.m07.strings.review",
+          "role": "review",
+          "comparison": "exact-lines-lf",
+          "evidence": "independent",
+          "timeout_ms": 2000,
+          "max_output_bytes": 4096
+        }
+      ],
+      "placement_question": {
+        "prompt": "Was ergibt \"Wolke\"[1:3]?",
+        "choices": [
+          "Wo",
+          "ol",
+          "olk"
+        ],
+        "correct": 1,
+        "explanation": "Index 1 und 2, nicht 3, werden ausgewählt.",
+        "id": "py.de.beginner.m07.strings.question"
+      },
+      "retest_question": {
+        "prompt": "Was ergibt len(\"\")?",
+        "choices": [
+          "0",
+          "1",
+          "Fehler"
+        ],
+        "correct": 0,
+        "explanation": "Der leere String enthält keine Zeichen.",
+        "id": "py.de.beginner.m07.strings.retest-question"
+      }
+    },
+    {
+      "id": "py.de.beginner.m08.lists",
+      "title": "Listen und Sammlungen",
+      "order": 8,
+      "prerequisites": [
+        "py.de.beginner.m07.strings"
+      ],
+      "objectives": [
+        "Listen anlegen, Index und len nutzen.",
+        "Elemente hinzufügen und iterieren.",
+        "Textzeilen mit split in Werte zerlegen und aggregieren."
+      ],
+      "lessons": [
+        {
+          "title": "Listen und Indizes",
+          "objective": "Mehrere Werte in einem Objekt speichern.",
+          "explanation": "Eine Liste ist eine geordnete, veränderbare Sammlung. eckige Klammern und Kommas trennen Elemente. append fügt ein Element am Ende hinzu; len liefert die Anzahl. Index 0 bezeichnet das erste Element. Anders als Strings kann eine Liste direkt verändert werden.",
+          "example": {
+            "source": "farben=[\"rot\",\"blau\"]\nfarben.append(\"grün\")\nfarben[0]=\"gelb\"\nprint(farben[0],len(farben))",
+            "stdout": "gelb 3\n",
+            "stdin": ""
+          },
+          "id": "py.de.beginner.m08.lists.l1"
+        },
+        {
+          "title": "Listen aus Eingaben und Schleifen",
+          "objective": "Werte zerlegen und konvertieren.",
+          "explanation": "split() zerlegt einen String an Leerraum und liefert eine Liste von Strings; bei leerer Zeile ist die Liste leer. Iteriere mit for, wandle einzelne Werte um, sammle sie in einer Liste. sum addiert Zahlen, max/min benötigen mindestens ein Element.",
+          "example": {
+            "source": "zahlen=[]\nfor text in \"3 4 5\".split():\n    zahlen.append(int(text))\nprint(sum(zahlen))\nprint(len(zahlen))",
+            "stdout": "12\n3\n",
+            "stdin": ""
+          },
+          "id": "py.de.beginner.m08.lists.l2"
+        }
+      ],
+      "exercises": [
+        {
+          "title": "Wörter zählen",
+          "prompt": "Lies eine Textzeile, gib die Anzahl leerraumgetrennter Wörter aus.",
+          "starter": "",
+          "hints": [
+            "split zerlegt; len zählt."
+          ],
+          "reference_solution": "print(len(input().split()))",
+          "tests": [
+            {
+              "stdin": "eins zwei drei\n",
+              "stdout": "3\n"
+            },
+            {
+              "stdin": "  \n",
+              "stdout": "0\n"
+            },
+            {
+              "stdin": "eins   zwei\n",
+              "stdout": "2\n"
+            }
+          ],
+          "id": "py.de.beginner.m08.lists.p1",
+          "role": "practice",
+          "comparison": "exact-lines-lf",
+          "evidence": "practice",
+          "timeout_ms": 2000,
+          "max_output_bytes": 4096
+        },
+        {
+          "title": "Zahlen summieren",
+          "prompt": "Lies eine Zeile mit beliebig vielen ganzen Zahlen (auch leer). Gib die Summe aus.",
+          "starter": "",
+          "hints": [
+            "Setze summe=0 und addiere int(text) in einer Schleife."
+          ],
+          "reference_solution": "summe=0\nfor text in input().split():\n    summe+=int(text)\nprint(summe)",
+          "tests": [
+            {
+              "stdin": "3 4 5\n",
+              "stdout": "12\n"
+            },
+            {
+              "stdin": "\n",
+              "stdout": "0\n"
+            },
+            {
+              "stdin": "-3 5\n",
+              "stdout": "2\n"
+            }
+          ],
+          "id": "py.de.beginner.m08.lists.p2",
+          "role": "practice",
+          "comparison": "exact-lines-lf",
+          "evidence": "practice",
+          "timeout_ms": 2000,
+          "max_output_bytes": 4096
+        },
+        {
+          "title": "Größte Zahl",
+          "prompt": "Lies eine Zeile mit ganzen Zahlen. Bei leerer Zeile gib leer aus, sonst größte Zahl.",
+          "starter": "",
+          "hints": [
+            "Zahlen vor dem Vergleich in int umwandeln.",
+            "Leere Liste vor max prüfen."
+          ],
+          "reference_solution": "zahlen=[]\nfor s in input().split():\n    zahlen.append(int(s))\nif zahlen:\n    print(max(zahlen))\nelse:\n    print(\"leer\")",
+          "tests": [
+            {
+              "stdin": "1 12 3\n",
+              "stdout": "12\n"
+            },
+            {
+              "stdin": "-9 -1 -5\n",
+              "stdout": "-1\n"
+            },
+            {
+              "stdin": "\n",
+              "stdout": "leer\n"
+            },
+            {
+              "stdin": "7\n",
+              "stdout": "7\n"
+            }
+          ],
+          "id": "py.de.beginner.m08.lists.checkpoint",
+          "role": "checkpoint",
+          "comparison": "exact-lines-lf",
+          "evidence": "independent",
+          "timeout_ms": 2000,
+          "max_output_bytes": 4096
+        },
+        {
+          "title": "Platzierung: positive Anzahl",
+          "prompt": "Lies eine Zeile mit ganzen Zahlen; gib an, wie viele davon strikt größer als 0 sind.",
+          "starter": "",
+          "hints": [],
+          "reference_solution": "anzahl=0\nfor s in input().split():\n    if int(s)>0:\n        anzahl+=1\nprint(anzahl)",
+          "tests": [
+            {
+              "stdin": "1 -2 3 0\n",
+              "stdout": "2\n"
+            },
+            {
+              "stdin": "\n",
+              "stdout": "0\n"
+            },
+            {
+              "stdin": "-1 -2\n",
+              "stdout": "0\n"
+            },
+            {
+              "stdin": "2 3 4\n",
+              "stdout": "3\n"
+            }
+          ],
+          "id": "py.de.beginner.m08.lists.placement",
+          "role": "placement",
+          "comparison": "exact-lines-lf",
+          "evidence": "placement",
+          "timeout_ms": 2000,
+          "max_output_bytes": 4096
+        },
+        {
+          "title": "Wiederholung: zweiter Wert",
+          "prompt": "Lies eine Liste von Wörtern. Gib das zweite Wort aus, falls vorhanden; sonst fehlt.",
+          "starter": "",
+          "hints": [
+            "len vor dem Index prüfen."
+          ],
+          "reference_solution": "w=input().split()\nif len(w)>1:\n    print(w[1])\nelse:\n    print(\"fehlt\")",
+          "tests": [
+            {
+              "stdin": "a b c\n",
+              "stdout": "b\n"
+            },
+            {
+              "stdin": "a\n",
+              "stdout": "fehlt\n"
+            },
+            {
+              "stdin": "\n",
+              "stdout": "fehlt\n"
+            }
+          ],
+          "id": "py.de.beginner.m08.lists.review",
+          "role": "review",
+          "comparison": "exact-lines-lf",
+          "evidence": "independent",
+          "timeout_ms": 2000,
+          "max_output_bytes": 4096
+        }
+      ],
+      "placement_question": {
+        "prompt": "Welchen Wert hat [8,4,2][1]?",
+        "choices": [
+          "8",
+          "4",
+          "2"
+        ],
+        "correct": 1,
+        "explanation": "Index 1 ist das zweite Element.",
+        "id": "py.de.beginner.m08.lists.question"
+      },
+      "retest_question": {
+        "prompt": "Was liefert \"a  b\".split()?",
+        "choices": [
+          "['a','b']",
+          "['a','','b']",
+          "'ab'"
+        ],
+        "correct": 0,
+        "explanation": "split ohne Argument fasst Leerraum zusammen.",
+        "id": "py.de.beginner.m08.lists.retest-question"
+      }
+    },
+    {
+      "id": "py.de.beginner.m09.dicts",
+      "title": "Tupel, Mengen und Wörterbücher",
+      "order": 9,
+      "prerequisites": [
+        "py.de.beginner.m08.lists"
+      ],
+      "objectives": [
+        "Tupel als unveränderliche Gruppen erkennen.",
+        "Mengen zur Eindeutigkeit verwenden.",
+        "Schlüssel-Wert-Paare zählen und abrufen."
+      ],
+      "lessons": [
+        {
+          "title": "Tupel und Mengen",
+          "objective": "Sammlungstypen unterscheiden.",
+          "explanation": "Ein Tupel wie (3, 4) ist eine unveränderliche Folge; ein set enthält eindeutige Werte ohne garantierte Ausgabe-Reihenfolge. set() erzeugt eine leere Menge. add fügt einen Wert hinzu. Verwende sorted, wenn eine feste Reihenfolge nötig ist.",
+          "example": {
+            "source": "punkt=(3,4)\nfarben={\"rot\",\"rot\",\"blau\"}\nprint(punkt[0],len(farben))",
+            "stdout": "3 2\n",
+            "stdin": ""
+          },
+          "id": "py.de.beginner.m09.dicts.l1"
+        },
+        {
+          "title": "Dictionary",
+          "objective": "Werte über Schlüssel nachschlagen.",
+          "explanation": "Ein dict speichert Schlüssel-Wert-Paare. dict[key] ruft einen vorhandenen Schlüssel ab; get(key, standard) liefert den Standard, wenn der Schlüssel fehlt. Beim Zählen kannst du den bisherigen Wert abrufen und um eins erhöhen.",
+          "example": {
+            "source": "haeufig={}\nfor wort in [\"a\",\"b\",\"a\"]:\n    haeufig[wort]=haeufig.get(wort,0)+1\nprint(haeufig[\"a\"],haeufig[\"b\"])",
+            "stdout": "2 1\n",
+            "stdin": ""
+          },
+          "id": "py.de.beginner.m09.dicts.l2"
+        }
+      ],
+      "exercises": [
+        {
+          "title": "Eindeutige Wörter",
+          "prompt": "Lies Wörter in einer Zeile, gib die Anzahl unterschiedlicher Wörter aus. Groß-/Kleinschreibung bleibt verschieden.",
+          "starter": "",
+          "hints": [
+            "set(input().split())"
+          ],
+          "reference_solution": "print(len(set(input().split())))",
+          "tests": [
+            {
+              "stdin": "rot blau rot\n",
+              "stdout": "2\n"
+            },
+            {
+              "stdin": "\n",
+              "stdout": "0\n"
+            },
+            {
+              "stdin": "a A\n",
+              "stdout": "2\n"
+            }
+          ],
+          "id": "py.de.beginner.m09.dicts.p1",
+          "role": "practice",
+          "comparison": "exact-lines-lf",
+          "evidence": "practice",
+          "timeout_ms": 2000,
+          "max_output_bytes": 4096
+        },
+        {
+          "title": "Wort gesucht",
+          "prompt": "Lies Wörter als Zeile, dann ein Suchwort. Gib dessen Häufigkeit aus.",
+          "starter": "",
+          "hints": [
+            "dict.get ermöglicht Standardwert 0."
+          ],
+          "reference_solution": "haeufig={}\nfor w in input().split():\n    haeufig[w]=haeufig.get(w,0)+1\nprint(haeufig.get(input(),0))",
+          "tests": [
+            {
+              "stdin": "a b a\na\n",
+              "stdout": "2\n"
+            },
+            {
+              "stdin": "a b\nc\n",
+              "stdout": "0\n"
+            },
+            {
+              "stdin": "\na\n",
+              "stdout": "0\n"
+            }
+          ],
+          "id": "py.de.beginner.m09.dicts.p2",
+          "role": "practice",
+          "comparison": "exact-lines-lf",
+          "evidence": "practice",
+          "timeout_ms": 2000,
+          "max_output_bytes": 4096
+        },
+        {
+          "title": "Wortstatistik",
+          "prompt": "Lies Wörter, gib für jedes unterschiedliche Wort alphabetisch sortiert eine Zeile mit Wort und Anzahl aus.",
+          "starter": "",
+          "hints": [
+            "Zählen mit dict, sortieren mit sorted."
+          ],
+          "reference_solution": "d={}\nfor w in input().split():\n    d[w]=d.get(w,0)+1\nfor w in sorted(d):\n    print(w,d[w])",
+          "tests": [
+            {
+              "stdin": "b a b\n",
+              "stdout": "a 1\nb 2\n"
+            },
+            {
+              "stdin": "\n",
+              "stdout": ""
+            },
+            {
+              "stdin": "x x x\n",
+              "stdout": "x 3\n"
+            }
+          ],
+          "id": "py.de.beginner.m09.dicts.checkpoint",
+          "role": "checkpoint",
+          "comparison": "exact-lines-lf",
+          "evidence": "independent",
+          "timeout_ms": 2000,
+          "max_output_bytes": 4096
+        },
+        {
+          "title": "Platzierung: eindeutige Zahlen",
+          "prompt": "Lies ganze Zahlen aus einer Zeile und gib die Anzahl verschiedener Zahlen aus; 01 und 1 sind dieselbe Zahl.",
+          "starter": "",
+          "hints": [],
+          "reference_solution": "werte=set()\nfor w in input().split():\n    werte.add(int(w))\nprint(len(werte))",
+          "tests": [
+            {
+              "stdin": "1 01 2 2\n",
+              "stdout": "2\n"
+            },
+            {
+              "stdin": "\n",
+              "stdout": "0\n"
+            },
+            {
+              "stdin": "-1 -1 0\n",
+              "stdout": "2\n"
+            }
+          ],
+          "id": "py.de.beginner.m09.dicts.placement",
+          "role": "placement",
+          "comparison": "exact-lines-lf",
+          "evidence": "placement",
+          "timeout_ms": 2000,
+          "max_output_bytes": 4096
+        },
+        {
+          "title": "Wiederholung: Zeichenhäufigkeit",
+          "prompt": "Lies einen Text und danach ein einzelnes Zeichen. Gib an, wie oft dieses Zeichen vorkommt.",
+          "starter": "",
+          "hints": [
+            "Iteriere über die Zeichen und verwende dict.get."
+          ],
+          "reference_solution": "d={}\nfor c in input():\n    d[c]=d.get(c,0)+1\nprint(d.get(input(),0))",
+          "tests": [
+            {
+              "stdin": "banana\na\n",
+              "stdout": "3\n"
+            },
+            {
+              "stdin": "abc\nx\n",
+              "stdout": "0\n"
+            },
+            {
+              "stdin": "\na\n",
+              "stdout": "0\n"
+            }
+          ],
+          "id": "py.de.beginner.m09.dicts.review",
+          "role": "review",
+          "comparison": "exact-lines-lf",
+          "evidence": "independent",
+          "timeout_ms": 2000,
+          "max_output_bytes": 4096
+        }
+      ],
+      "placement_question": {
+        "prompt": "Was gibt {}.get(\"unbekannt\", 0) zurück?",
+        "choices": [
+          "KeyError",
+          "0",
+          "None"
+        ],
+        "correct": 1,
+        "explanation": "get nutzt den angegebenen Standardwert.",
+        "id": "py.de.beginner.m09.dicts.question"
+      },
+      "retest_question": {
+        "prompt": "Was ergibt len({1,1,2})?",
+        "choices": [
+          "3",
+          "2",
+          "1"
+        ],
+        "correct": 1,
+        "explanation": "Mengen enthalten eindeutige Werte.",
+        "id": "py.de.beginner.m09.dicts.retest-question"
+      }
+    },
+    {
+      "id": "py.de.beginner.m10.functions",
+      "title": "Funktionen und Wiederverwendung",
+      "order": 10,
+      "prerequisites": [
+        "py.de.beginner.m09.dicts"
+      ],
+      "objectives": [
+        "Funktionen mit def definieren und aufrufen.",
+        "Parameter und Rückgabewert unterscheiden.",
+        "Code in überschaubare Teilprobleme zerlegen."
+      ],
+      "lessons": [
+        {
+          "title": "Parameter und return",
+          "objective": "Berechnungen kapseln.",
+          "explanation": "def leitet eine Funktionsdefinition ein. Parameter sind lokale Namen für übergebene Werte. Der Funktionskörper läuft erst beim Aufruf. return beendet die Funktion und gibt einen Wert zurück; print erzeugt dagegen nur Ausgabe. Ohne return wird None zurückgegeben.",
+          "example": {
+            "source": "def quadrat(x):\n    return x*x\nprint(quadrat(3))\nprint(quadrat(4))",
+            "stdout": "9\n16\n",
+            "stdin": ""
+          },
+          "id": "py.de.beginner.m10.functions.l1"
+        },
+        {
+          "title": "Mehrere Parameter und lokaler Bereich",
+          "objective": "Funktionen kombinieren.",
+          "explanation": "Eine Funktion kann mehrere Parameter und lokale Variablen haben. Diese Namen sind außerhalb der Funktion normalerweise nicht verfügbar. Übergib benötigte Werte ausdrücklich; das macht Funktionen leichter testbar. Kleine Funktionen sollten eine klar erkennbare Aufgabe erledigen.",
+          "example": {
+            "source": "def summe(a,b):\n    ergebnis=a+b\n    return ergebnis\nprint(summe(4,7))\nprint(summe(0,3))",
+            "stdout": "11\n3\n",
+            "stdin": ""
+          },
+          "id": "py.de.beginner.m10.functions.l2"
+        }
+      ],
+      "exercises": [
+        {
+          "title": "Quadrat berechnen",
+          "prompt": "Definiere quadrat(x), das x*x zurückgibt. Der Starter liest zwei Zahlen und gibt deine Ergebnisse aus.",
+          "starter": "# Funktion oberhalb ergänzen\n\na=int(input())\nb=int(input())\nprint(quadrat(a))\nprint(quadrat(b))\n",
+          "hints": [
+            "def quadrat(x):",
+            "return x*x"
+          ],
+          "reference_solution": "def quadrat(x):\n    return x*x\na=int(input())\nb=int(input())\nprint(quadrat(a))\nprint(quadrat(b))",
+          "tests": [
+            {
+              "stdin": "3\n5\n",
+              "stdout": "9\n25\n"
+            },
+            {
+              "stdin": "-2\n0\n",
+              "stdout": "4\n0\n"
+            },
+            {
+              "stdin": "1\n7\n",
+              "stdout": "1\n49\n"
+            }
+          ],
+          "id": "py.de.beginner.m10.functions.p1",
+          "role": "practice",
+          "comparison": "exact-lines-lf",
+          "evidence": "practice",
+          "timeout_ms": 2000,
+          "max_output_bytes": 4096,
+          "structural_requirements": [
+            {
+              "kind": "function-definition",
+              "name": "quadrat"
+            },
+            {
+              "kind": "function-return",
+              "name": "quadrat"
+            },
+            {
+              "kind": "call-name",
+              "name": "quadrat"
+            }
+          ]
+        },
+        {
+          "title": "Statusfunktion",
+          "prompt": "Definiere status(n): bei n=0 gib den String leer zurück, sonst vorhanden. Lies eine nichtnegative Zahl und gib status(n) aus.",
+          "starter": "",
+          "hints": [
+            "return kann in beiden Zweigen verwendet werden."
+          ],
+          "reference_solution": "def status(n):\n    if n==0:\n        return \"leer\"\n    return \"vorhanden\"\nprint(status(int(input())))",
+          "tests": [
+            {
+              "stdin": "0\n",
+              "stdout": "leer\n"
+            },
+            {
+              "stdin": "1\n",
+              "stdout": "vorhanden\n"
+            },
+            {
+              "stdin": "10\n",
+              "stdout": "vorhanden\n"
+            }
+          ],
+          "id": "py.de.beginner.m10.functions.p2",
+          "role": "practice",
+          "comparison": "exact-lines-lf",
+          "evidence": "practice",
+          "timeout_ms": 2000,
+          "max_output_bytes": 4096,
+          "structural_requirements": [
+            {
+              "kind": "function-definition",
+              "name": "status"
+            },
+            {
+              "kind": "function-return",
+              "name": "status"
+            },
+            {
+              "kind": "call-name",
+              "name": "status"
+            }
+          ]
+        },
+        {
+          "title": "Maximum aus zwei Eingaben",
+          "prompt": "Implementiere groesser(a,b), das den größeren Wert zurückgibt (bei Gleichheit denselben). Lies zwei ganze Zahlen und gib das Ergebnis aus.",
+          "starter": "",
+          "hints": [
+            "Vergleiche a und b, gib den passenden Wert mit return zurück."
+          ],
+          "reference_solution": "def groesser(a,b):\n    if a>=b:\n        return a\n    return b\nprint(groesser(int(input()),int(input())))",
+          "tests": [
+            {
+              "stdin": "3\n7\n",
+              "stdout": "7\n"
+            },
+            {
+              "stdin": "9\n2\n",
+              "stdout": "9\n"
+            },
+            {
+              "stdin": "-4\n-8\n",
+              "stdout": "-4\n"
+            },
+            {
+              "stdin": "5\n5\n",
+              "stdout": "5\n"
+            }
+          ],
+          "id": "py.de.beginner.m10.functions.checkpoint",
+          "role": "checkpoint",
+          "comparison": "exact-lines-lf",
+          "evidence": "independent",
+          "timeout_ms": 2000,
+          "max_output_bytes": 4096,
+          "structural_requirements": [
+            {
+              "kind": "function-definition",
+              "name": "groesser"
+            },
+            {
+              "kind": "function-return",
+              "name": "groesser"
+            },
+            {
+              "kind": "call-name",
+              "name": "groesser"
+            }
+          ]
+        },
+        {
+          "title": "Platzierung: Fläche als Funktion",
+          "prompt": "Definiere flaeche(a,b), das das Produkt zurückgibt; lies danach zwei ganze Zahlen und gib die Fläche aus.",
+          "starter": "",
+          "hints": [],
+          "reference_solution": "def flaeche(a,b):\n    return a*b\nprint(flaeche(int(input()),int(input())))",
+          "tests": [
+            {
+              "stdin": "3\n4\n",
+              "stdout": "12\n"
+            },
+            {
+              "stdin": "0\n5\n",
+              "stdout": "0\n"
+            },
+            {
+              "stdin": "7\n8\n",
+              "stdout": "56\n"
+            }
+          ],
+          "id": "py.de.beginner.m10.functions.placement",
+          "role": "placement",
+          "comparison": "exact-lines-lf",
+          "evidence": "placement",
+          "timeout_ms": 2000,
+          "max_output_bytes": 4096,
+          "structural_requirements": [
+            {
+              "kind": "function-definition",
+              "name": "flaeche"
+            },
+            {
+              "kind": "function-return",
+              "name": "flaeche"
+            },
+            {
+              "kind": "call-name",
+              "name": "flaeche"
+            }
+          ]
+        },
+        {
+          "title": "Wiederholung: Parameter",
+          "prompt": "Definiere addiere(a,b) und gib für zwei eingelesene ganze Zahlen die Summe aus.",
+          "starter": "",
+          "hints": [
+            "Rückgabe der Summe statt print in der Funktion."
+          ],
+          "reference_solution": "def addiere(a,b):\n    return a+b\nprint(addiere(int(input()),int(input())))",
+          "tests": [
+            {
+              "stdin": "2\n3\n",
+              "stdout": "5\n"
+            },
+            {
+              "stdin": "-3\n3\n",
+              "stdout": "0\n"
+            },
+            {
+              "stdin": "8\n0\n",
+              "stdout": "8\n"
+            }
+          ],
+          "id": "py.de.beginner.m10.functions.review",
+          "role": "review",
+          "comparison": "exact-lines-lf",
+          "evidence": "independent",
+          "timeout_ms": 2000,
+          "max_output_bytes": 4096,
+          "structural_requirements": [
+            {
+              "kind": "function-definition",
+              "name": "addiere"
+            },
+            {
+              "kind": "function-return",
+              "name": "addiere"
+            },
+            {
+              "kind": "call-name",
+              "name": "addiere"
+            }
+          ]
+        }
+      ],
+      "placement_question": {
+        "prompt": "Was ist der Unterschied zwischen return und print?",
+        "choices": [
+          "Beide sind immer gleich.",
+          "return liefert dem Aufrufer einen Wert, print zeigt Text an.",
+          "print beendet immer eine Funktion."
+        ],
+        "correct": 1,
+        "explanation": "Ein berechneter Rückgabewert kann weiterverwendet werden.",
+        "id": "py.de.beginner.m10.functions.question"
+      },
+      "retest_question": {
+        "prompt": "Wann läuft der Funktionskörper?",
+        "choices": [
+          "Bei der Definition",
+          "Beim Aufruf",
+          "Nur beim ersten Aufruf immer"
+        ],
+        "correct": 1,
+        "explanation": "Die Definition bindet einen Namen; der Körper läuft beim Aufruf.",
+        "id": "py.de.beginner.m10.functions.retest-question"
+      }
+    },
+    {
+      "id": "py.de.beginner.m11.errors",
+      "title": "Fehler verstehen und behandeln",
+      "order": 11,
+      "prerequisites": [
+        "py.de.beginner.m10.functions"
+      ],
+      "objectives": [
+        "Syntaxfehler und Laufzeitfehler unterscheiden.",
+        "try/except für erwartbare Eingabefehler nutzen.",
+        "Programme mit Grenz- und Fehlerfällen testen."
+      ],
+      "lessons": [
+        {
+          "title": "Fehlermeldungen lesen",
+          "objective": "Fehlerklasse und Zeile erkennen.",
+          "explanation": "SyntaxError bedeutet, dass Python die Anweisung nicht versteht, z. B. bei fehlendem Doppelpunkt. NameError bedeutet, dass ein Name unbekannt ist. ValueError tritt etwa bei int(\"x\") auf. Lies zuerst die letzte Zeile der Fehlermeldung, dann den Verweis auf deinen Code. Isoliere das Problem in einem kleinen Beispiel.",
+          "example": {
+            "source": "wert=\"5\"\nprint(int(wert)+1)",
+            "stdout": "6\n",
+            "stdin": ""
+          },
+          "id": "py.de.beginner.m11.errors.l1"
+        },
+        {
+          "title": "Erwartbare Fehler",
+          "objective": "Nur passende Ausnahmen abfangen.",
+          "explanation": "try führt einen Block aus; except ValueError behandelt den konkreten Fehler. Andere Fehler sollten sichtbar bleiben statt durch ein leeres except verschluckt zu werden. Prüfe Division durch null ausdrücklich oder fange ZeroDivisionError gezielt ab.",
+          "example": {
+            "source": "try:\n    wert=int(\"x\")\nexcept ValueError:\n    print(\"ungültig\")",
+            "stdout": "ungültig\n",
+            "stdin": ""
+          },
+          "id": "py.de.beginner.m11.errors.l2"
+        }
+      ],
+      "exercises": [
+        {
+          "title": "Sichere Zahl",
+          "prompt": "Lies Text. Wenn er als int lesbar ist, gib doppelte Zahl, sonst ungueltig aus.",
+          "starter": "",
+          "hints": [
+            "try: int(...), except ValueError."
+          ],
+          "reference_solution": "try:\n    n=int(input())\n    print(n*2)\nexcept ValueError:\n    print(\"ungueltig\")",
+          "tests": [
+            {
+              "stdin": "5\n",
+              "stdout": "10\n"
+            },
+            {
+              "stdin": "x\n",
+              "stdout": "ungueltig\n"
+            },
+            {
+              "stdin": "\n",
+              "stdout": "ungueltig\n"
+            },
+            {
+              "stdin": "-1\n",
+              "stdout": "-2\n"
+            }
+          ],
+          "id": "py.de.beginner.m11.errors.p1",
+          "role": "practice",
+          "comparison": "exact-lines-lf",
+          "evidence": "practice",
+          "timeout_ms": 2000,
+          "max_output_bytes": 4096
+        },
+        {
+          "title": "Sichere Division",
+          "prompt": "Lies zwei ganze Zahlen, gib a / b als float aus; wenn b=0, gib nullteiler aus.",
+          "starter": "",
+          "hints": [
+            "Prüfe b vor Division."
+          ],
+          "reference_solution": "a=int(input())\nb=int(input())\nif b==0:\n    print(\"nullteiler\")\nelse:\n    print(a/b)",
+          "tests": [
+            {
+              "stdin": "9\n3\n",
+              "stdout": "3.0\n"
+            },
+            {
+              "stdin": "1\n0\n",
+              "stdout": "nullteiler\n"
+            },
+            {
+              "stdin": "-4\n2\n",
+              "stdout": "-2.0\n"
+            }
+          ],
+          "id": "py.de.beginner.m11.errors.p2",
+          "role": "practice",
+          "comparison": "exact-lines-lf",
+          "evidence": "practice",
+          "timeout_ms": 2000,
+          "max_output_bytes": 4096
+        },
+        {
+          "title": "Fehlerfälle trennen",
+          "prompt": "Lies zwei Zeilen, beide sollen ganze Zahlen sein. Bei ungültiger Eingabe: ungueltig; bei gültigen Zahlen und Nenner 0: nullteiler; sonst Ergebnis / als float.",
+          "starter": "",
+          "hints": [
+            "Beide int-Aufrufe in try.",
+            "Prüfe b erst nach erfolgreicher Konvertierung."
+          ],
+          "reference_solution": "try:\n    a=int(input())\n    b=int(input())\n    if b==0:\n        print(\"nullteiler\")\n    else:\n        print(a/b)\nexcept ValueError:\n    print(\"ungueltig\")",
+          "tests": [
+            {
+              "stdin": "7\n2\n",
+              "stdout": "3.5\n"
+            },
+            {
+              "stdin": "x\n0\n",
+              "stdout": "ungueltig\n"
+            },
+            {
+              "stdin": "1\n0\n",
+              "stdout": "nullteiler\n"
+            },
+            {
+              "stdin": "1\nz\n",
+              "stdout": "ungueltig\n"
+            }
+          ],
+          "id": "py.de.beginner.m11.errors.checkpoint",
+          "role": "checkpoint",
+          "comparison": "exact-lines-lf",
+          "evidence": "independent",
+          "timeout_ms": 2000,
+          "max_output_bytes": 4096
+        },
+        {
+          "title": "Platzierung: robuste Eingabe",
+          "prompt": "Lies Text, gib die ganze Zahl plus 1 aus oder bei ungültigem int-Text fehler.",
+          "starter": "",
+          "hints": [],
+          "reference_solution": "try:\n    print(int(input())+1)\nexcept ValueError:\n    print(\"fehler\")",
+          "tests": [
+            {
+              "stdin": "3\n",
+              "stdout": "4\n"
+            },
+            {
+              "stdin": "-1\n",
+              "stdout": "0\n"
+            },
+            {
+              "stdin": "abc\n",
+              "stdout": "fehler\n"
+            },
+            {
+              "stdin": "\n",
+              "stdout": "fehler\n"
+            }
+          ],
+          "id": "py.de.beginner.m11.errors.placement",
+          "role": "placement",
+          "comparison": "exact-lines-lf",
+          "evidence": "placement",
+          "timeout_ms": 2000,
+          "max_output_bytes": 4096
+        },
+        {
+          "title": "Wiederholung: Fehler finden",
+          "prompt": "Der Starter verursacht NameError. Korrigiere den Namen, sodass 6 ausgegeben wird.",
+          "starter": "zahl=6\nprint(zhal)\n",
+          "hints": [
+            "Vergleiche die beiden Namen Zeichen für Zeichen."
+          ],
+          "reference_solution": "zahl=6\nprint(zahl)",
+          "tests": [
+            {
+              "stdin": "",
+              "stdout": "6\n"
+            }
+          ],
+          "id": "py.de.beginner.m11.errors.review",
+          "role": "review",
+          "comparison": "exact-lines-lf",
+          "evidence": "independent",
+          "timeout_ms": 2000,
+          "max_output_bytes": 4096
+        }
+      ],
+      "placement_question": {
+        "prompt": "Welche Ausnahme verursacht int(\"hallo\")?",
+        "choices": [
+          "ValueError",
+          "ZeroDivisionError",
+          "Keine"
+        ],
+        "correct": 0,
+        "explanation": "Der String enthält keine darstellbare ganze Zahl.",
+        "id": "py.de.beginner.m11.errors.question"
+      },
+      "retest_question": {
+        "prompt": "Welche Ausnahme tritt bei 1 / 0 auf?",
+        "choices": [
+          "NameError",
+          "ZeroDivisionError",
+          "ValueError"
+        ],
+        "correct": 1,
+        "explanation": "Division durch null ist nicht definiert.",
+        "id": "py.de.beginner.m11.errors.retest-question"
+      }
+    },
+    {
+      "id": "py.de.beginner.m12.modules",
+      "title": "Standardbibliothek und Projekt",
+      "order": 12,
+      "prerequisites": [
+        "py.de.beginner.m11.errors"
+      ],
+      "objectives": [
+        "Module über import nutzen.",
+        "Geeignete eingebaute Funktionen auswählen.",
+        "Ein kleines Programm aus Eingabe, Schleife, Funktion und Ausgabe planen."
+      ],
+      "lessons": [
+        {
+          "title": "Module importieren",
+          "objective": "Vorhandene Werkzeuge verwenden.",
+          "explanation": "Die Python-Standardbibliothek stellt Module ohne Zusatzinstallation bereit. import math bindet den Modulnamen; math.isqrt(n) berechnet die ganzzahlige Wurzel nichtnegativer Zahlen. Ein Modul ist zunächst ein Werkzeugkasten; für Anfänger genügt der gezielte Aufruf. Dokumentation erklärt Parameter und Rückgabe.",
+          "example": {
+            "source": "import math\nprint(math.isqrt(15))\nprint(math.isqrt(16))",
+            "stdout": "3\n4\n",
+            "stdin": ""
+          },
+          "id": "py.de.beginner.m12.modules.l1"
+        },
+        {
+          "title": "Ein kleines Projekt planen",
+          "objective": "Teilprobleme strukturieren.",
+          "explanation": "Formuliere Eingaben, Verarbeitung und Ausgaben. Teste leere Daten, Grenzfälle und normale Beispiele. Zerlege Berechnung und Ausgabe in Funktionen, wenn es hilft. Eine Testtabelle mit konkreten Eingaben und erwarteten Ergebnissen ist ein Prüfplan. Daten aus lokalen Dateien lernst du in einem Erweiterungsmodul, wenn die Laufzeit Dateizugriff ausdrücklich erlaubt.",
+          "example": {
+            "source": "def anzahl_positive(werte):\n    n=0\n    for wert in werte:\n        if wert>0:\n            n+=1\n    return n\nprint(anzahl_positive([1,-2,0,7]))",
+            "stdout": "2\n",
+            "stdin": ""
+          },
+          "id": "py.de.beginner.m12.modules.l2"
+        }
+      ],
+      "exercises": [
+        {
+          "title": "Standardbibliothek: Wurzel",
+          "prompt": "Lies eine nichtnegative ganze Zahl, gib ihre ganzzahlige Quadratwurzel mit math.isqrt aus.",
+          "starter": "",
+          "hints": [
+            "import math; math.isqrt(n)"
+          ],
+          "reference_solution": "import math\nprint(math.isqrt(int(input())))",
+          "tests": [
+            {
+              "stdin": "0\n",
+              "stdout": "0\n"
+            },
+            {
+              "stdin": "15\n",
+              "stdout": "3\n"
+            },
+            {
+              "stdin": "16\n",
+              "stdout": "4\n"
+            }
+          ],
+          "id": "py.de.beginner.m12.modules.p1",
+          "role": "practice",
+          "comparison": "exact-lines-lf",
+          "evidence": "practice",
+          "timeout_ms": 2000,
+          "max_output_bytes": 4096,
+          "structural_requirements": [
+            {
+              "kind": "import-module",
+              "name": "math"
+            }
+          ]
+        },
+        {
+          "title": "Datenübersicht",
+          "prompt": "Lies ganze Zahlen aus einer Zeile, gib Anzahl und Summe durch Leerzeichen getrennt aus.",
+          "starter": "",
+          "hints": [
+            "Leere Liste hat Länge und Summe 0."
+          ],
+          "reference_solution": "werte=[]\nfor s in input().split():\n    werte.append(int(s))\nprint(len(werte),sum(werte))",
+          "tests": [
+            {
+              "stdin": "1 2 3\n",
+              "stdout": "3 6\n"
+            },
+            {
+              "stdin": "\n",
+              "stdout": "0 0\n"
+            },
+            {
+              "stdin": "-1 1\n",
+              "stdout": "2 0\n"
+            }
+          ],
+          "id": "py.de.beginner.m12.modules.p2",
+          "role": "practice",
+          "comparison": "exact-lines-lf",
+          "evidence": "practice",
+          "timeout_ms": 2000,
+          "max_output_bytes": 4096
+        },
+        {
+          "title": "Mini-Projekt: Einkaufsliste",
+          "prompt": "Lies eine Zeile mit Gegenständen. Gib alphabetisch pro Gegenstand den Namen und die Anzahl aus. Gib zuletzt Gesamt und die Anzahl aller Gegenstände aus. Bei leerer Eingabe nur Gesamt 0.",
+          "starter": "",
+          "hints": [
+            "Zähle mit einem Dictionary.",
+            "Sortiere Schlüssel vor der Ausgabe.",
+            "Zähler aus der Liste oder Summe der Werte."
+          ],
+          "reference_solution": "woerter=input().split()\nd={}\nfor w in woerter:\n    d[w]=d.get(w,0)+1\nfor w in sorted(d):\n    print(w,d[w])\nprint(\"Gesamt\",len(woerter))",
+          "tests": [
+            {
+              "stdin": "brot apfel brot\n",
+              "stdout": "apfel 1\nbrot 2\nGesamt 3\n"
+            },
+            {
+              "stdin": "\n",
+              "stdout": "Gesamt 0\n"
+            },
+            {
+              "stdin": "tee tee tee\n",
+              "stdout": "tee 3\nGesamt 3\n"
+            },
+            {
+              "stdin": "z a b z\n",
+              "stdout": "a 1\nb 1\nz 2\nGesamt 4\n"
+            }
+          ],
+          "id": "py.de.beginner.m12.modules.checkpoint",
+          "role": "checkpoint",
+          "comparison": "exact-lines-lf",
+          "evidence": "independent",
+          "timeout_ms": 2000,
+          "max_output_bytes": 4096
+        },
+        {
+          "title": "Platzierung: Zahlenbericht",
+          "prompt": "Lies eine Zeile ganzer Zahlen. Bei leer: leer. Sonst gib Anzahl, Minimum und Maximum mit Leerzeichen getrennt aus.",
+          "starter": "",
+          "hints": [],
+          "reference_solution": "werte=[]\nfor s in input().split():\n    werte.append(int(s))\nif werte:\n    print(len(werte),min(werte),max(werte))\nelse:\n    print(\"leer\")",
+          "tests": [
+            {
+              "stdin": "\n",
+              "stdout": "leer\n"
+            },
+            {
+              "stdin": "5\n",
+              "stdout": "1 5 5\n"
+            },
+            {
+              "stdin": "3 -2 7\n",
+              "stdout": "3 -2 7\n"
+            },
+            {
+              "stdin": "0 0\n",
+              "stdout": "2 0 0\n"
+            }
+          ],
+          "id": "py.de.beginner.m12.modules.placement",
+          "role": "placement",
+          "comparison": "exact-lines-lf",
+          "evidence": "placement",
+          "timeout_ms": 2000,
+          "max_output_bytes": 4096
+        },
+        {
+          "title": "Wiederholung: Gruppenbericht",
+          "prompt": "Lies Wörter in einer Zeile. Gib Anzahl aller Wörter und Anzahl verschiedener Wörter aus.",
+          "starter": "",
+          "hints": [
+            "len der Liste und len einer Menge."
+          ],
+          "reference_solution": "w=input().split()\nprint(len(w),len(set(w)))",
+          "tests": [
+            {
+              "stdin": "a b a\n",
+              "stdout": "3 2\n"
+            },
+            {
+              "stdin": "\n",
+              "stdout": "0 0\n"
+            },
+            {
+              "stdin": "a a a\n",
+              "stdout": "3 1\n"
+            }
+          ],
+          "id": "py.de.beginner.m12.modules.review",
+          "role": "review",
+          "comparison": "exact-lines-lf",
+          "evidence": "independent",
+          "timeout_ms": 2000,
+          "max_output_bytes": 4096
+        }
+      ],
+      "placement_question": {
+        "prompt": "Wozu dient eine Testtabelle mit Eingaben und erwarteten Ausgaben?",
+        "choices": [
+          "Sie ersetzt das Programm.",
+          "Sie hilft, das Verhalten reproduzierbar zu prüfen.",
+          "Sie verhindert jeden denkbaren Fehler."
+        ],
+        "correct": 1,
+        "explanation": "Konkrete Fälle prüfen das beobachtete Verhalten, garantieren jedoch keine vollständige Fehlerfreiheit.",
+        "id": "py.de.beginner.m12.modules.question"
+      },
+      "retest_question": {
+        "prompt": "Was bedeutet import math?",
+        "choices": [
+          "Eine Standardbibliothek verfügbar machen",
+          "Ein neues Programm herunterladen",
+          "Alles vorhandene löschen"
+        ],
+        "correct": 0,
+        "explanation": "import bindet das Modul math; ein Standardbibliotheksmodul braucht kein Netzwerk.",
+        "id": "py.de.beginner.m12.modules.retest-question"
+      }
+    }
+  ]
+}

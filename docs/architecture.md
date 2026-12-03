@@ -1,6 +1,6 @@
 # Architektur und Erweiterungen
 
-Der Lernkern unter learning_studio benötigt ausschließlich die Python-Standardbibliothek.
+Der Lernkern unter learning_studio ist GUI-unabhängig. Das Kursformat wird mit jsonschema gegen das mitgelieferte Schema geprüft. Diese zusätzliche Abhängigkeit muss für Android gesondert paketiert und getestet werden.
 Kurse beschreiben Sprache, Aufgabe, Eingaben und erwartete Ergebnisse als versioniertes JSON.
 Der Desktop lädt diese Angaben und verwendet das passende registrierte Sprachmodul.
 Sprachmodule implementieren Language.prepare und liefern einen ausführbaren Befehl für einen frischen Arbeitsordner.
@@ -12,7 +12,7 @@ Bestehender Lernstand aus dem ersten Prototyp wird beim Öffnen übernommen.
 
 ## Grenzen und nächste Schritte
 
-Der erste Desktop-Prototyp prüft weiterhin eine Aufgabe. Kursauswahl und weitere Lektionen folgen.
+Der Desktop lädt den versionierten Anfängerkurs mit zwölf Modulen. Das bisherige v1-Aufgabenformat und dessen Lernstand bleiben separat kompatibel.
 Worker haben die Rechte des aufrufenden Kontos. Stoppen beendet bisher nur den direkten Prozess.
 Ein paketierter Desktop benötigt eine separate Interpreter-Laufzeit. sys.executable verweist in einem PyInstaller-Paket auf die Anwendung.
 Ein Desktop-Release wird erst nach Prüfung der mitgelieferten Laufzeit bereitgestellt.

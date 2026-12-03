@@ -1,0 +1,407 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:gitdone:course:v2:candidate",
+  "title": "GitDone Offline-Kurs v2 – Kandidat",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "course_id",
+    "language",
+    "locale",
+    "title",
+    "description",
+    "license",
+    "modules"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "2.0.0-candidate"
+    },
+    "course_id": {
+      "$ref": "#/$defs/id"
+    },
+    "language": {
+      "const": "python"
+    },
+    "locale": {
+      "const": "de-DE"
+    },
+    "title": {
+      "$ref": "#/$defs/nonempty"
+    },
+    "description": {
+      "$ref": "#/$defs/nonempty"
+    },
+    "license": {
+      "$ref": "#/$defs/nonempty"
+    },
+    "modules": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/module"
+      }
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:[.-][a-z0-9]+)*$"
+    },
+    "nonempty": {
+      "type": "string",
+      "minLength": 1
+    },
+    "example": {
+      "type": "object",
+      "required": [
+        "source",
+        "stdout",
+        "stdin"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "source": {
+          "$ref": "#/$defs/nonempty"
+        },
+        "stdout": {
+          "type": "string"
+        },
+        "stdin": {
+          "type": "string"
+        }
+      }
+    },
+    "lesson": {
+      "type": "object",
+      "required": [
+        "id",
+        "title",
+        "objective",
+        "explanation",
+        "example"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "title": {
+          "$ref": "#/$defs/nonempty"
+        },
+        "objective": {
+          "$ref": "#/$defs/nonempty"
+        },
+        "explanation": {
+          "$ref": "#/$defs/nonempty"
+        },
+        "example": {
+          "$ref": "#/$defs/example"
+        }
+      }
+    },
+    "test": {
+      "type": "object",
+      "required": [
+        "stdin",
+        "stdout"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "stdin": {
+          "type": "string"
+        },
+        "stdout": {
+          "type": "string"
+        }
+      }
+    },
+    "structure": {
+      "type": "object",
+      "required": [
+        "kind",
+        "name"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "assignment",
+            "call-name",
+            "call-argument-name",
+            "binary-operation",
+            "function-definition",
+            "function-return",
+            "import-module"
+          ]
+        },
+        "name": {
+          "$ref": "#/$defs/nonempty"
+        },
+        "call": {
+          "$ref": "#/$defs/nonempty"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "call-argument-name"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "call"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "call"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "exercise": {
+      "type": "object",
+      "required": [
+        "id",
+        "title",
+        "prompt",
+        "role",
+        "starter",
+        "hints",
+        "reference_solution",
+        "tests",
+        "comparison",
+        "evidence",
+        "timeout_ms",
+        "max_output_bytes"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "title": {
+          "$ref": "#/$defs/nonempty"
+        },
+        "prompt": {
+          "$ref": "#/$defs/nonempty"
+        },
+        "role": {
+          "enum": [
+            "practice",
+            "checkpoint",
+            "placement",
+            "review"
+          ]
+        },
+        "starter": {
+          "type": "string"
+        },
+        "hints": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/nonempty"
+          },
+          "maxItems": 5
+        },
+        "reference_solution": {
+          "$ref": "#/$defs/nonempty"
+        },
+        "tests": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/test"
+          }
+        },
+        "comparison": {
+          "const": "exact-lines-lf"
+        },
+        "evidence": {
+          "enum": [
+            "practice",
+            "placement",
+            "independent"
+          ]
+        },
+        "timeout_ms": {
+          "type": "integer",
+          "minimum": 100,
+          "maximum": 5000
+        },
+        "max_output_bytes": {
+          "type": "integer",
+          "minimum": 256,
+          "maximum": 16384
+        },
+        "structural_requirements": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/structure"
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "role": {
+                "const": "placement"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "evidence": {
+                "const": "placement"
+              },
+              "hints": {
+                "maxItems": 0
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "role": {
+                "const": "practice"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "evidence": {
+                "const": "practice"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "role": {
+                "enum": [
+                  "checkpoint",
+                  "review"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "evidence": {
+                "const": "independent"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "question": {
+      "type": "object",
+      "required": [
+        "id",
+        "prompt",
+        "choices",
+        "correct",
+        "explanation"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "prompt": {
+          "$ref": "#/$defs/nonempty"
+        },
+        "choices": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 5,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/nonempty"
+          }
+        },
+        "correct": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "explanation": {
+          "$ref": "#/$defs/nonempty"
+        }
+      }
+    },
+    "module": {
+      "type": "object",
+      "required": [
+        "id",
+        "title",
+        "order",
+        "prerequisites",
+        "objectives",
+        "lessons",
+        "exercises",
+        "placement_question",
+        "retest_question"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "title": {
+          "$ref": "#/$defs/nonempty"
+        },
+        "order": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "prerequisites": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/id"
+          }
+        },
+        "objectives": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/nonempty"
+          }
+        },
+        "lessons": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "$ref": "#/$defs/lesson"
+          }
+        },
+        "exercises": {
+          "type": "array",
+          "minItems": 5,
+          "items": {
+            "$ref": "#/$defs/exercise"
+          }
+        },
+        "placement_question": {
+          "$ref": "#/$defs/question"
+        },
+        "retest_question": {
+          "$ref": "#/$defs/question"
+        }
+      }
+    }
+  }
+}

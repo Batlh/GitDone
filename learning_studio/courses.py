@@ -10,6 +10,15 @@ class Exercise:
     title: str
     description: str
     cases: tuple[tuple[str, str], ...]
+    comparison: str = "legacy"
+    starter: str = ""
+    hints: tuple[str, ...] = ()
+    solution: str = ""
+    timeout_ms: int = 3000
+    max_output_bytes: int = 16384
+    structural_requirements: tuple[dict, ...] = ()
+    role: str = "practice"
+
 
 def load_exercise(path: Path) -> Exercise:
     data = json.loads(path.read_text(encoding='utf-8'))

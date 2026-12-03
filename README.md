@@ -4,13 +4,13 @@ GitDone ist eine Offline-Lernsoftware für Programmierung. Python ist die erste 
 
 ## Aktueller Stand
 
-Der Windows-Desktop-Prototyp enthält eine Python-Aufgabe zu Bedingungen. Eigener Code wird an sieben Eingaben geprüft. Entwürfe werden beim Schreiben gespeichert, bestandene Aufgaben bleiben nach einem Neustart erhalten.
+Der Desktop enthält einen allgemeinen Python-Anfängerkurs mit zwölf Modulen, 24 Beispielen, 60 Codeaufgaben und 24 Verständnisfragen. Du kannst von Null beginnen oder deine Vorkenntnisse mit Fragen und praktischen Aufgaben prüfen. Hinweise und Musterlösungen erscheinen auf Wunsch. Entwürfe werden beim Schreiben gespeichert, bestandene Aufgaben bleiben nach einem Neustart erhalten.
 
 Eine installierbare Android-App und eine portable Windows-Ausgabe sind in Entwicklung.
 
 ## Starten
 
-Voraussetzung ist Python 3.12. Installiere die Desktop-Abhängigkeiten und starte die Anwendung aus dem Projektordner.
+Geprüft sind Python 3.14 und Python 3.12 unter den in GitHub Actions aufgeführten Plattformen. Installiere die Desktop-Abhängigkeiten und starte die Anwendung aus dem Projektordner.
 
 ```sh
 python -m pip install -r requirements.txt
@@ -25,7 +25,7 @@ Führe ausschließlich eigenen, vertrauenswürdigen Übungscode aus. Der Worker 
 
 Der Lernkern unter learning_studio trennt Sprachmodule, Kursdaten, Bewertung und Lernstand vom Desktop-Frontend. Das Kursformat und die Erweiterungspunkte sind in [docs/architecture.md](docs/architecture.md) beschrieben.
 
-Die Prüfungen lassen sich mit python check_core.py und python check_desktop.py ausführen.
+Die Prüfungen lassen sich mit python check_core.py, python check_desktop.py und python check_learning.py ausführen. Die Kursprüfung führt alle Referenzlösungen über den Desktop-Runner aus.
 
 ## Lizenz
 

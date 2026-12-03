@@ -6,3 +6,5 @@ CPython verwendet die Python Software Foundation License, siehe https://docs.pyt
 Bei einer späteren Binärdistribution müssen die tatsächlich gebündelten Lizenztexte, Urheberhinweise und gegebenenfalls erforderliche Angebote enthalten sein.
 Dieses Repository enthält Quellcode. Eine Prüfung der konkreten Binärpakete folgt mit deren Erstellung.
 
+
+Die Kursvalidierung verwendet jsonschema (MIT). Abhängigkeiten enthalten attrs (MIT), referencing (MIT), jsonschema-specifications (MIT), rpds-py (MIT) und typing-extensions (PSF-2.0). Die tatsächlich ausgelieferten Versionen und Lizenztexte sind bei Binärpaketen beizulegen.

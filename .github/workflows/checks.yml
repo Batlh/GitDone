@@ -32,3 +32,6 @@ jobs:
       - run: python check_desktop.py
         env:
           QT_QPA_PLATFORM: offscreen
+      - run: python check_learning.py
+        env:
+          QT_QPA_PLATFORM: offscreen
