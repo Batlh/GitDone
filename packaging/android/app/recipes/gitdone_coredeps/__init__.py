@@ -19,6 +19,11 @@ class GitDoneCoreDepsRecipe(Recipe):
     def build_arch(self, arch):
         assert arch.arch == "arm64-v8a" and self.ctx.ndk_api == 28
         assert self.ctx.python_recipe.version == "3.14.10"
+        # p4a normally drops .py after byte-compilation. Retain the verified wheel
+        # sources for resource/introspection support and exact payload provenance.
+        self.ctx.python_recipe.site_packages_filen_blacklist = [
+            value for value in self.ctx.python_recipe.site_packages_filen_blacklist if value != "*.py"
+        ]
         root = Path(self.ctx.python_recipe.get_python_root(arch))
         host = Path(self.ctx.hostpython)
         work = Path(self.get_build_dir(arch.arch))

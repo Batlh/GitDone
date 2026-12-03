@@ -43,6 +43,9 @@ class PackagingTests(unittest.TestCase):
    with zipfile.ZipFile(wheel,'w') as archive:archive.writestr('../outside','bad')
    with self.assertRaises(AssertionError):helper.checked_extract(wheel,dest)
    self.assertFalse((root/'outside').exists())
+ def test_only_documented_target_extension_name_is_mapped(self):
+  self.assertEqual(helper.bundle_member('rpds/rpds.cpython-314-aarch64-linux-android.so'),'_python_bundle/site-packages/rpds/rpds.so')
+  self.assertEqual(helper.bundle_member('jsonschema/__init__.py'),'_python_bundle/site-packages/jsonschema/__init__.py')
  def test_rpds_host_wheel_is_never_accepted(self):
   with self.assertRaises(AssertionError):
    helper.verify_android_extension(Path('rpds_py-2026.9.1-cp314-cp314-manylinux_2_28_x86_64.whl'),'unused',Path('.'))

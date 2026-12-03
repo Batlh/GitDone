@@ -20,6 +20,13 @@ RPDS_SOURCE = "https://files.pythonhosted.org/packages/42/68/3bd46b8a5e01d3c2ebd
 RPDS_SHA = "4793ef7f78268b124b73fa933440f01d258bbae01de9fa53e9080c9ab0425a12"
 
 
+def bundle_member(name):
+    # The pinned p4a reduce_object_file_names renames this tagged target extension.
+    if name == "rpds/rpds.cpython-314-aarch64-linux-android.so":
+        name = "rpds/rpds.so"
+    return "_python_bundle/site-packages/" + name
+
+
 def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
@@ -140,7 +147,7 @@ def main():
             assert not any(n.endswith(".so") for n in z.namelist())
         checked_extract(path, dest)
         with zipfile.ZipFile(path) as archive:
-            dependency_members.update({"_python_bundle/site-packages/"+name:hashlib.sha256(archive.read(name)).hexdigest() for name in archive.namelist() if not name.endswith("/")})
+            dependency_members.update({bundle_member(name):hashlib.sha256(archive.read(name)).hexdigest() for name in archive.namelist() if not name.endswith("/")})
         wheel_records.append({"file":path.name,"sha256":digest(path)})
     tar = work / "rpds_py-2026.9.1.tar.gz"
     download_verified(RPDS_SOURCE, tar, RPDS_SHA)
@@ -169,12 +176,12 @@ def main():
     proof = verify_android_extension(native, str(ndk_bin/"llvm-readelf"), work)
     checked_extract(native, dest)
     with zipfile.ZipFile(native) as archive:
-        dependency_members.update({"_python_bundle/site-packages/"+name:hashlib.sha256(archive.read(name)).hexdigest() for name in archive.namelist() if not name.endswith("/")})
+        dependency_members.update({bundle_member(name):hashlib.sha256(archive.read(name)).hexdigest() for name in archive.namelist() if not name.endswith("/")})
     wheel_records.append({"file":native.name,"sha256":digest(native)})
     collect_crate_licenses(source, dest, env)
     proof.update({"wheel":native.name, "wheel_sha256":digest(native), "rpds_source_sha256":RPDS_SHA})
     license_members = {"_python_bundle/site-packages/"+path.relative_to(dest).as_posix():digest(path) for path in (dest/"gitdone_dependency_licenses").rglob("*") if path.is_file()}
-    report = {"dep_members":dependency_members,"license_members":license_members,"wheels":wheel_records,"rpds":proof}
+    report = {"native_member_renames":{"rpds/rpds.cpython-314-aarch64-linux-android.so":"rpds/rpds.so"},"dep_members":dependency_members,"license_members":license_members,"wheels":wheel_records,"rpds":proof}
     Path(os.environ["GITDONE_COREDEPS_REPORT"]).write_text(json.dumps(report,indent=2)+"\n")
     (work/"rpds-build-proof.json").write_text(json.dumps(proof, indent=2)+"\n")
     print("GitDone core dependency build and staging PASS", proof)
