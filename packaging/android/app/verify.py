@@ -16,11 +16,10 @@ sha=lambda data:hashlib.sha256(data).hexdigest()
 payload=json.loads((out/'apk-payload-manifest.json').read_text())
 inputs=json.loads((out/'apk-coredeps-manifest.json').read_text())
 expected={x['staged']:x['sha256'] for x in payload['files']}
-# A pinned Qt/p4a tool can generate this startup helper. Never permit it to replace tracked input.
-helper=a.app/'sitecustomize.py'
-if helper.exists():
- assert 'sitecustomize.py' not in expected
- expected['sitecustomize.py']=sha(helper.read_bytes())
+# Buildozer 1.6.0 injects its own startup helper into .buildozer/android/app.
+# Match the official sdist bytes; never accept an arbitrary extra executable file.
+assert 'sitecustomize.py' not in expected
+expected['sitecustomize.py']='1b807ba58df0b2ad79557e4ef08da39575d1e9db92fed0970060ea3c51b8ae3a'
 manifest=(out/'apk-manifest.xmltree.txt').read_text()
 assert 'io.github.batlh.gitdone.GitDoneApplication' in manifest
 assert re.search(r'android:extractNativeLibs.*0xffffffff$',manifest,re.M)
