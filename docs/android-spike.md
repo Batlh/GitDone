@@ -16,3 +16,16 @@ Die APK ist als Debug-Spike gekennzeichnet. Die Desktop-Tests prüfen CPython 3.
 Cloud-Buildbefunde ersetzen weder den GitHub-Actions-Lauf noch die Installation auf einem Android-Gerät.
 Ein Gerätetest muss Start, UTF-8-Ausgabe und Offline-Verhalten im Flugmodus bestätigen.
 Der vollständige Lernbetrieb und die freie Android-Codeausführung sind noch in Entwicklung.
+
+## Qualifikation von CPython 3.14.10
+
+Ein zusätzlicher Matrixjob prüft CPython 3.14.10 parallel zur bisherigen 3.14.2-Basis.
+Beide Python-Recipes erhalten dieselbe Version und denselben offiziellen Quellarchiv-Hash.
+Nur im 3.14.10-Job wird auf dem exakt gepinnten p4a-Stand der versionierte Patch p4a-31410-candidate.patch angewandt.
+Er überspringt ausschließlich für 3.14.10 eine bereits enthaltene ARM-Zuordnungskorrektur.
+Alle anderen Upstream-Patches bleiben aktiv. Basis-Commit und Overlay-Hash werden im Build geprüft.
+Das Artefakt enthält einen Bericht zum statischen Versionsmarker der eingebetteten Bibliothek.
+Der tatsächliche Android-Start und die Runtime-Version auf einem Gerät bleiben gesondert zu prüfen.
+
+Der Worker unter android-worker ist ein separater Kandidat. Seine Host-Tests sind Teil der Desktop-CI.
+Er ist noch nicht mit der Lernoberfläche oder dem Android-Spike verbunden.

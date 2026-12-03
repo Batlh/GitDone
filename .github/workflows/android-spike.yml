@@ -16,6 +16,14 @@ permissions:
   contents: read
 jobs:
   android-debug:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target-python: '3.14.2'
+            artifact-name: GitDone-Android-Spike-arm64-v8a-debug
+          - target-python: '3.14.10'
+            artifact-name: GitDone-Android-Python31410-arm64-v8a-debug
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
@@ -34,13 +42,15 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y git zip unzip autoconf automake libtool libtool-bin libltdl-dev pkg-config cmake build-essential zlib1g-dev libffi-dev libssl-dev libncurses-dev libegl1 libopengl0 libxkbcommon0
       - name: Build and verify debug Android spike
+        env:
+          GITDONE_TARGET_PYTHON: ${{ matrix.target-python }}
         run: bash packaging/android/spike/build.sh "$RUNNER_TEMP/android-spike-artifacts"
       - name: Upload verified debug APK and SHA-256
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2 (Node 24)
         with:
-          name: GitDone-Android-Spike-arm64-v8a-debug
+          name: ${{ matrix.artifact-name }}
           path: |
-            ${{ runner.temp }}/android-spike-artifacts/GitDone-Android-Spike-arm64-v8a-debug.apk
+            ${{ runner.temp }}/android-spike-artifacts/GitDone-Android-*.apk
             ${{ runner.temp }}/android-spike-artifacts/SHA256SUMS.txt
             ${{ runner.temp }}/android-spike-artifacts/apk-*.txt
             ${{ runner.temp }}/android-spike-artifacts/toolchain-versions.txt

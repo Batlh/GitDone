@@ -4,6 +4,20 @@ set -euo pipefail
 src="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 out="$(realpath -m "${1:-$PWD/android-spike-artifacts}")"
 mkdir -p "$out"
+target_python=3.14.2
+if [[ -v GITDONE_TARGET_PYTHON ]]; then
+    target_python="$GITDONE_TARGET_PYTHON"
+fi
+case "$target_python" in
+    3.14.2) apk_name=GitDone-Android-Spike-arm64-v8a-debug.apk ;;
+    3.14.10)
+        apk_name=GitDone-Android-Python31410-arm64-v8a-debug.apk
+        export VERSION_python3=3.14.10 VERSION_hostpython3=3.14.10
+        export URL_python3='https://www.python.org/ftp/python/3.14.10/Python-3.14.10.tgz#sha256=9e4996c19ae5a3df31f10c37723661f71d3455d73bd005f79df7098e5cc13192'
+        export URL_hostpython3="$URL_python3"
+        ;;
+    *) echo "Unsupported qualification target: $target_python" >&2; exit 1 ;;
+esac
 work="$(mktemp -d)"
 export XDG_CACHE_HOME="$work/cache"
 export GRADLE_USER_HOME="$work/gradle"
@@ -23,7 +37,7 @@ java -version
 {
   python --version
   java -version
-  printf 'PySide6=6.12.1\nShiboken6=6.12.1\nTarget CPython=3.14.2 (experimental only)\nABI=arm64-v8a\n'
+  printf 'PySide6=6.12.1\nShiboken6=6.12.1\nTarget CPython=%s (experimental only)\nABI=arm64-v8a\n' "$target_python"
 } > "$out/toolchain-versions.txt" 2>&1
 git clone --depth=1 --branch v6.12.1 https://code.qt.io/pyside/pyside-setup.git "$work/qt"
 test "$(git -C "$work/qt" rev-parse HEAD)" = 64a6b68ee0c82fe10e73235113f6362593c33a9a
@@ -74,13 +88,23 @@ text = text.replace("android.api = 35", "android.api = 35\nandroid.skip_update =
 text = text.replace("source.dir = .", "source.dir = .\nsource.exclude_dirs = deployment")
 p.write_text(text)
 PY_PERMISSIONS
+if [[ "$target_python" == 3.14.10 ]]; then
+    printf '%s  %s\n' bfa7cc4fcb26160cacf51f65ba111608d08935f59419251ad6f2ae0e6cbdc580 "$src/p4a-31410-candidate.patch" | sha256sum -c
+    git clone --depth=1 --branch v2026.05.09 https://github.com/kivy/python-for-android.git "$work/p4a"
+    test "$(git -C "$work/p4a" rev-parse HEAD)" = 58d21141f17c889bf8585f5665921d72028f8831
+    git -C "$work/p4a" apply --check "$src/p4a-31410-candidate.patch"
+    git -C "$work/p4a" apply "$src/p4a-31410-candidate.patch"
+    git -C "$work/p4a" diff --check
+    sed -i "/^p4a.branch = /i p4a.source_dir = $work/p4a" buildozer.spec
+    printf 'p4a=%s\noverlay_sha256=%s\n' 58d21141f17c889bf8585f5665921d72028f8831 bfa7cc4fcb26160cacf51f65ba111608d08935f59419251ad6f2ae0e6cbdc580 >> "$out/toolchain-versions.txt"
+fi
 python -m buildozer android debug
 cp pysidedeploy.spec "$out/pysidedeploy.spec"
 test ! -f buildozer.spec || cp buildozer.spec "$out/buildozer.spec"
 # Upstream deploy can catch an exception and exit 0, so artifact presence is mandatory.
 mapfile -t apks < <(find . -maxdepth 2 -type f -name '*.apk')
 test "${#apks[@]}" = 1
-apk="$out/GitDone-Android-Spike-arm64-v8a-debug.apk"
+apk="$out/$apk_name"
 cp "${apks[0]}" "$apk"
 tools="$sdk/build-tools/37.0.0"
 "$tools/aapt" dump badging "$apk" > "$out/apk-badging.txt"
@@ -95,6 +119,17 @@ grep -Eq 'android:allowBackup.*0x0$' "$out/apk-manifest.xmltree.txt"
 "$tools/zipalign" -c -P 16 -v 4 "$apk" > "$out/apk-zipalign.txt"
 grep -Eq "^native-code: 'arm64-v8a'[[:space:]]*$" "$out/apk-badging.txt"
 python "$src/verify_native.py" "$apk" > "$out/apk-elf-alignment.txt"
+python - "$apk" "$target_python" <<'PY_VERSION' > "$out/apk-cpython-version.txt"
+import re
+import sys
+import zipfile
+with zipfile.ZipFile(sys.argv[1]) as archive:
+    name = "lib/arm64-v8a/libpython3.14.so"
+    data = archive.read(name)
+    version = sys.argv[2].encode("ascii")
+    assert re.search(rb"(?<![0-9.])" + re.escape(version) + rb"(?![0-9.])", data), "CPython marker absent"
+    print(name, sys.argv[2], "static version marker detected; device runtime UNVERIFIED")
+PY_VERSION
 if grep -qi 'uses-permission' "$out/apk-permissions.txt"; then
     echo 'FAIL: permission-free spike has an unexpected Android permission' >&2
     exit 1
@@ -114,4 +149,4 @@ with zipfile.ZipFile(sys.argv[1]) as z, z.open('assets/private.tar') as f, tarfi
         print(name, sha)
     print('Exact expected private payload: PASS')
 PY_PAYLOAD
-(cd "$out" && sha256sum GitDone-Android-Spike-arm64-v8a-debug.apk > SHA256SUMS.txt)
+(cd "$out" && sha256sum "$apk_name" > SHA256SUMS.txt)

@@ -1,0 +1,16 @@
+diff --git a/pythonforandroid/recipes/python3/__init__.py b/pythonforandroid/recipes/python3/__init__.py
+index f3d52ef..f013de0 100644
+--- a/pythonforandroid/recipes/python3/__init__.py
++++ b/pythonforandroid/recipes/python3/__init__.py
+@@ -197,7 +197,10 @@ class Python3Recipe(TargetPythonRecipe):
+             self.patches.append('patches/cpython-311-ctypes-find-library.patch')
+ 
+         if _p_version.minor >= 14:
+-            self.patches.append('patches/3.14_armv7l_fix.patch')
++            # CPython 3.14.10 already maps arm, armv7l and armv8l.
++            # Only this independently reviewed patch release is qualified here.
++            if _p_version != Version('3.14.10'):
++                self.patches.append('patches/3.14_armv7l_fix.patch')
+             self.patches.append('patches/3.14_fix_remote_debug.patch')
+ 
+         if shutil.which('lld') is not None:

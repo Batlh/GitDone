@@ -8,3 +8,5 @@ Dieses Repository enthält Quellcode. Eine Prüfung der konkreten Binärpakete f
 
 
 Die Kursvalidierung verwendet jsonschema (MIT). Abhängigkeiten enthalten attrs (MIT), referencing (MIT), jsonschema-specifications (MIT), rpds-py (MIT) und typing-extensions (PSF-2.0). Die tatsächlich ausgelieferten Versionen und Lizenztexte sind bei Binärpaketen beizulegen.
+
+Der optionale Rezept-Patch für CPython 3.14.10 bezieht sich auf python-for-android (MIT). Der zugehörige Upstream-Lizenztext liegt unter packaging/android/spike/python-for-android-LICENSE.txt.
