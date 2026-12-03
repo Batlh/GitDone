@@ -11,6 +11,7 @@ python packaging/windows/build.py --output "$env:RUNNER_TEMP/gitdone-portable"
 ```
 
 Das Paket enthält die Anwendung, Kurse, Icons, Design-Daten, Interpreter, Lizenztexte und build-info.json mit Quellcommit, Bibliotheksversionen und Interpreter-Hash.
+Die Qt-Lizenztexte unter packaging/qt stammen aus dem passenden offiziellen Quellstand und ergänzen die Wheel-Lizenzdateien. Ihre SHA-256 werden vor dem Kopieren geprüft.
 Ein frisches temporäres Profil hält den Buildtest getrennt vom persönlichen Lernstand.
 Die CI entpackt das ZIP an einen neuen Pfad und startet gitdone.exe --self-test mit leerem PATH und ohne Entwicklungsumgebung.
 Der Test öffnet die normale Lernoberfläche, beginnt den Anfängerkurs und bewertet dessen erste Referenzlösung über den gebündelten Worker.

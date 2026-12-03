@@ -11,3 +11,5 @@ PyInstaller (GPL mit Bootloader-Ausnahme) und seine Hooks werden beim Paketbau v
 Die Kursvalidierung verwendet jsonschema (MIT). Abhängigkeiten enthalten attrs (MIT), referencing (MIT), jsonschema-specifications (MIT), rpds-py (MIT) und typing-extensions (PSF-2.0). Die tatsächlich ausgelieferten Versionen und Lizenztexte sind bei Binärpaketen beizulegen.
 
 Der optionale Rezept-Patch für CPython 3.14.10 bezieht sich auf python-for-android (MIT). Der zugehörige Upstream-Lizenztext liegt unter packaging/android/spike/python-for-android-LICENSE.txt.
+
+Die Qt-Wheels 6.12.1 deklarieren LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only, enthalten aber lediglich den kommerziellen Hinweistext. packaging/qt ergänzt daher die Lizenztexte des offiziellen, auf Version und Commit festgelegten Qt-for-Python-Quellstands. Das Quellmanifest enthält Herkunft und SHA-256 jedes Textes; der Windows-Build prüft diese Hashes und liefert Texte sowie Quellverweise mit.

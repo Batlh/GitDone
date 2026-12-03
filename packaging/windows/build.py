@@ -45,6 +45,26 @@ def pack(bundle, archive):
 def licenses(bundle):
     for name in ("LICENSE", "NOTICE", "THIRD_PARTY_NOTICES.md"):
         shutil.copy2(ROOT / name, bundle / name)
+    qt_source = ROOT / "packaging/qt"
+    manifest = json.loads((qt_source / "source-manifest.json").read_text(encoding="utf-8-sig"))
+    for entry in manifest["files"]:
+        source = qt_source / "LICENSES" / entry["file"]
+        if hashlib.sha256(source.read_bytes()).hexdigest() != entry["sha256"]:
+            raise ValueError("Qt source license hash mismatch")
+    shutil.copytree(qt_source, bundle / "licenses/Qt-for-Python-source")
+    (bundle / "licenses/SOURCE-LINKS.txt").write_text(
+        "Qt for Python 6.12.1 (PySide6 and Shiboken6)\n"
+        "https://code.qt.io/cgit/pyside/pyside-setup.git/tag/?h=v6.12.1\n"
+        "https://download.qt.io/official_releases/QtForPython/pyside6/\n"
+        "Qt 6.12.1 source and third-party notices\n"
+        "https://code.qt.io/cgit/qt/qtbase.git/tag/?h=v6.12.1\n"
+        "https://doc.qt.io/qt-6/licenses-used-in-qt.html\n"
+        "Qt for Python license information\n"
+        "https://doc.qt.io/qtforpython-6/licenses.html\n"
+        "The LGPL/GPL texts in Qt-for-Python-source supplement the wheel notices.\n"
+        "Qt libraries are dynamically loaded from _internal/PySide6.\n"
+        "Replacement libraries must match the platform and binary interface.\n",
+        encoding="utf-8")
     versions = {}
     for name in DISTRIBUTIONS:
         dist = distribution(name)
