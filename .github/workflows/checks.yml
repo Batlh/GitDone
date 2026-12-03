@@ -28,6 +28,7 @@ jobs:
         if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y libegl1 libopengl0 libxkbcommon0
       - run: python -m pip install -r requirements.txt
+      - run: python check_android_build.py
       - run: python check_core.py
       - run: python check_desktop.py
         env:

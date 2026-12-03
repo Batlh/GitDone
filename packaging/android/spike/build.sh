@@ -8,6 +8,8 @@ target_python=3.14.2
 if [[ -v GITDONE_TARGET_PYTHON ]]; then
     target_python="$GITDONE_TARGET_PYTHON"
 fi
+integrated="${GITDONE_INTEGRATED_APP:-0}"
+if [[ "$integrated" == 1 ]]; then target_python=3.14.10; fi
 case "$target_python" in
     3.14.2) apk_name=GitDone-Android-Spike-arm64-v8a-debug.apk ;;
     3.14.10)
@@ -18,6 +20,9 @@ case "$target_python" in
         ;;
     *) echo "Unsupported qualification target: $target_python" >&2; exit 1 ;;
 esac
+if [[ "$integrated" == 1 ]]; then apk_name=GitDone-Integrated-QA-arm64-v8a-debug.apk; fi
+repo="$(realpath "$src/../../..")"
+app_tools="$repo/packaging/android/app"
 work="$(mktemp -d)"
 export XDG_CACHE_HOME="$work/cache"
 export GRADLE_USER_HOME="$work/gradle"
@@ -54,7 +59,20 @@ java -version
 git clone --depth=1 --branch v6.12.1 https://code.qt.io/pyside/pyside-setup.git "$work/qt"
 test "$(git -C "$work/qt" rev-parse HEAD)" = 64a6b68ee0c82fe10e73235113f6362593c33a9a
 mkdir -p "$work/wheels" "$work/app"
-cp "$src/main.py" "$work/app/main.py"
+if [[ "$integrated" == 1 ]]; then
+    python "$app_tools/stage.py" --repo "$repo" --dest "$work/app" --manifest "$out/apk-payload-manifest.json"
+    export RUSTUP_HOME="$work/rustup" CARGO_HOME="$work/cargo" RUSTUP_TOOLCHAIN=1.100.1
+    rustup toolchain install 1.100.1 --profile default --target aarch64-linux-android
+    rust_bin="$(dirname "$(rustup which --toolchain 1.100.1 cargo)")"
+    export PATH="$rust_bin:$PATH"
+    python -m pip install --no-cache-dir maturin==1.16.0
+    export GITDONE_MATURIN="$work/venv/bin/maturin"
+    export GITDONE_COREDEPS_REPORT="$out/apk-coredeps-manifest.json"
+    rustc --version >> "$out/toolchain-versions.txt"
+    "$GITDONE_MATURIN" --version >> "$out/toolchain-versions.txt"
+else
+    cp "$src/main.py" "$work/app/main.py"
+fi
 cp "$src/../../../assets/icon/gitdone-512.png" "$work/gitdone-icon.png"
 (cd "$work" && sha256sum gitdone-icon.png) >> "$out/toolchain-versions.txt"
 cd "$work/wheels"
@@ -126,6 +144,17 @@ if [[ "$target_python" == 3.14.10 ]]; then
     sed -i "/^p4a.branch = /i p4a.source_dir = $work/p4a" buildozer.spec
     printf 'p4a=%s\noverlay_sha256=%s\n' 58d21141f17c889bf8585f5665921d72028f8831 bfa7cc4fcb26160cacf51f65ba111608d08935f59419251ad6f2ae0e6cbdc580 >> "$out/toolchain-versions.txt"
 fi
+if [[ "$integrated" == 1 ]]; then
+    git -C "$work/p4a" apply --check "$app_tools/p4a-qt-service.patch"
+    git -C "$work/p4a" apply "$app_tools/p4a-qt-service.patch"
+    sha256sum "$app_tools/p4a-qt-service.patch" >> "$out/toolchain-versions.txt"
+    "$ndk/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android28-clang" \
+        -shared -fPIC -fvisibility=hidden -O2 -Wall -Wextra \
+        -Wl,-z,max-page-size=16384 -Wl,-z,common-page-size=16384 \
+        "$work/native/bridge.c" -o "$work/libgitdonebridge.so"
+    sha256sum "$work/libgitdonebridge.so" >> "$out/toolchain-versions.txt"
+    python "$app_tools/configure.py" --repo "$repo" --java "$work/native/java" --bridge "$work/libgitdonebridge.so"
+fi
 python -m buildozer android debug
 cp pysidedeploy.spec "$out/pysidedeploy.spec"
 test ! -f buildozer.spec || cp buildozer.spec "$out/buildozer.spec"
@@ -138,7 +167,11 @@ tools="$sdk/build-tools/37.0.0"
 "$tools/aapt" dump badging "$apk" > "$out/apk-badging.txt"
 "$tools/aapt" dump permissions "$apk" > "$out/apk-permissions.txt"
 "$tools/aapt" dump xmltree "$apk" AndroidManifest.xml > "$out/apk-manifest.xmltree.txt"
-grep -q "package: name='org.gitdonespike.gitdonespike'" "$out/apk-badging.txt"
+if [[ "$integrated" == 1 ]]; then
+    grep -q "package: name='io.github.batlh.gitdoneintegrationqa'" "$out/apk-badging.txt"
+else
+    grep -q "package: name='org.gitdonespike.gitdonespike'" "$out/apk-badging.txt"
+fi
 grep -q "^sdkVersion:'28'" "$out/apk-badging.txt"
 grep -q "^targetSdkVersion:'35'" "$out/apk-badging.txt"
 grep -q '^application-debuggable' "$out/apk-badging.txt"
@@ -172,6 +205,11 @@ if grep -qi 'uses-permission' "$out/apk-permissions.txt"; then
     exit 1
 fi
 grep -q 'Verified using v2 scheme (APK Signature Scheme v2): true' "$out/apk-signature.txt"
+if [[ "$integrated" == 1 ]]; then
+    python "$app_tools/verify.py" --apk "$apk" --out "$out" --app "$work/app" \
+        --bridge "$work/libgitdonebridge.so" --dexdump "$tools/dexdump" \
+        --readelf "$ndk/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-readelf"
+else
 python - "$apk" "$src/main.py" <<'PY_PAYLOAD' > "$out/apk-private-content.txt"
 import zipfile, tarfile, hashlib, sys
 from pathlib import Path
@@ -186,4 +224,5 @@ with zipfile.ZipFile(sys.argv[1]) as z, z.open('assets/private.tar') as f, tarfi
         print(name, sha)
     print('Exact expected private payload: PASS')
 PY_PAYLOAD
+fi
 (cd "$out" && sha256sum "$apk_name" > SHA256SUMS.txt)

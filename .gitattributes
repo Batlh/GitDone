@@ -1,1 +1,2 @@
 packaging/qt/LICENSES/*.txt -text
+packaging/android/app/*.patch -text

@@ -36,3 +36,5 @@ Der Build übernimmt das freigegebene GitDone-Icon aus assets/icon.
 Die zusätzlichen Android-Ressourcen unter packaging/android/icons liefern adaptive Ebenen und die monochrome Variante ab API 33.
 Der Build prüft die enthaltenen adaptiven XML-Ressourcen im APK.
 Launcher-Darstellung und Masken müssen zusätzlich auf einem Android-Gerät geprüft werden.
+
+Der getrennte Workflow Android integrated QA baut den echten Einstieg mit Core-Abh�ngigkeiten und nativem Worker. Die bisherigen Spike-Jobs behalten ihren eigenen Paketnamen und Pr�fumfang. Details stehen in [android-app-integration.md](android-app-integration.md).
