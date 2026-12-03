@@ -31,5 +31,7 @@ Der Host-/Service-Kandidat unter android-worker definiert die spätere Transport
 Die vollständige Android-Lernoberfläche, ihr nativer Worker-Controller und die Paketierung aller Core-Abhängigkeiten sind noch zu integrieren und auf einem Gerät zu testen.
 
 Ein portables Desktop-Paket benötigt eine mitgelieferte Interpreter-Laufzeit. In einem eingefrorenen Paket verweist sys.executable auf die Anwendung.
-Der Python-Adapter kennzeichnet diese noch unvollständige Paketierung als nicht verfügbar.
+Das portable Windows-Paket liefert deshalb einen separaten offiziellen CPython-Interpreter unter _internal/runtime mit. Der Python-Adapter verwendet diesen geprüften absoluten Pfad. Fehlt die Laufzeit, deaktiviert der Adapter die Ausführung mit einer Begründung.
+Die CI testet die vollständig entpackte Anwendung an einem anderen Pfad ohne Python im Suchpfad über ihren regulären Qt- und Bewertungsablauf.
+Einzelheiten stehen in [windows-build.md](windows-build.md).
 Worker laufen bisher mit den Rechten des Benutzerkontos. Prozessbaum-Bereinigung und Betriebssystem-Isolation sind offene Plattformaufgaben.

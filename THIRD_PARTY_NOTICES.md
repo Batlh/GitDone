@@ -4,7 +4,8 @@ GitDone-eigener Quellcode steht unter Apache-2.0. Abhängigkeiten behalten ihre 
 Der Desktop verwendet PySide6 und Qt. Lizenztexte und Hinweise sind über https://doc.qt.io/qtforpython-6/licenses.html erreichbar.
 CPython verwendet die Python Software Foundation License, siehe https://docs.python.org/3/license.html.
 Bei einer späteren Binärdistribution müssen die tatsächlich gebündelten Lizenztexte, Urheberhinweise und gegebenenfalls erforderliche Angebote enthalten sein.
-Dieses Repository enthält Quellcode. Eine Prüfung der konkreten Binärpakete folgt mit deren Erstellung.
+Der portable Windows-Build kopiert die mit den verwendeten Distributionen ausgelieferten Lizenztexte nach licenses und behält die CPython-Lizenz im Laufzeitordner. build-info.json nennt die tatsächlich gebündelten Versionen.
+PyInstaller (GPL mit Bootloader-Ausnahme) und seine Hooks werden beim Paketbau verwendet. Ihre mitgelieferten Lizenztexte sind ebenfalls enthalten.
 
 
 Die Kursvalidierung verwendet jsonschema (MIT). Abhängigkeiten enthalten attrs (MIT), referencing (MIT), jsonschema-specifications (MIT), rpds-py (MIT) und typing-extensions (PSF-2.0). Die tatsächlich ausgelieferten Versionen und Lizenztexte sind bei Binärpaketen beizulegen.

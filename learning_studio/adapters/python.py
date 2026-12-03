@@ -114,8 +114,19 @@ class PythonLanguage:
         if any(not course.path.resolve().is_relative_to(root) for course in self.courses):
             raise ValueError("Gebündelter Kurs liegt außerhalb des Anwendungspakets")
 
+    def runtime_executable(self):
+        if not getattr(sys, "frozen", False):
+            return Path(sys.executable)
+        base = getattr(sys, "_MEIPASS", None)
+        if base is None or not Path(base).is_absolute():
+            return None
+        executable = Path(base) / "runtime" / "python.exe"
+        return executable if executable.is_file() else None
+
     def capability(self, platform):
-        if getattr(sys, "frozen", False):
+        if getattr(sys, "frozen", False) and platform != "windows":
+            return Capability(False, "Für dieses Anwendungspaket ist keine passende Sprachlaufzeit gebündelt.")
+        if getattr(sys, "frozen", False) and self.runtime_executable() is None:
             return Capability(False, "Die mitgelieferte Sprachlaufzeit ist in diesem Paket noch nicht verfügbar.")
         if platform in {"windows", "linux", "macos"}:
             return Capability(True)
@@ -127,4 +138,4 @@ class PythonLanguage:
             raise ValueError(capability.reason)
         script = workspace / "uebung.py"
         script.write_text(source, encoding="utf-8")
-        return Command(sys.executable, ("-I", "-X", "utf8", "-u", str(script)))
+        return Command(str(self.runtime_executable()), ("-I", "-X", "utf8", "-u", str(script)))

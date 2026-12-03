@@ -10,7 +10,7 @@ Der Desktop enthält einen allgemeinen Python-Anfängerkurs mit zwölf Modulen, 
 
 Die Oberfläche bietet Hell-/Dunkelmodus, skalierbare Schrift, Syntaxfarben, Zeilennummern und eine kompakte Ansicht für schmale Fenster.
 
-Eine installierbare Android-App und eine portable Windows-Ausgabe sind in Entwicklung.
+Die CI erzeugt eine portable Windows-Testausgabe. Der Android-Qt-Spike wird separat gebaut; die vollständige Android-Lernoberfläche ist in Entwicklung.
 
 ## Starten
 
@@ -24,6 +24,13 @@ python studio.py
 Der Lernbetrieb funktioniert offline. Für die erstmalige Installation der Abhängigkeiten wird eine Internetverbindung benötigt.
 
 Führe ausschließlich eigenen, vertrauenswürdigen Übungscode aus. Der Worker besitzt die Datei- und Netzwerkrechte deines Benutzerkontos. Zeitlimit und Stoppen betreffen derzeit den direkten Worker-Prozess.
+
+## Portable Windows-Testausgabe
+
+Im erfolgreichen [Tests-Workflow](https://github.com/Batlh/GitDone/actions/workflows/checks.yml) enthält das Artefakt GitDone-Windows-x64-portable das Anwendungspaket und SHA256SUMS.txt.
+Entpacke gitdone-windows-x64-portable.zip vollständig und starte gitdone/gitdone.exe. Python und Kurse sind enthalten.
+Der Ordner _internal gehört zur Anwendung. Die Testausgabe hat keine Windows-Codesignatur.
+Build und Prüfung sind in [docs/windows-build.md](docs/windows-build.md) beschrieben.
 
 ## Entwicklung
 

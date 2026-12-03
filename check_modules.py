@@ -213,6 +213,17 @@ class ModuleTests(unittest.TestCase):
         self.assertLessEqual(window.settings_page.width(), window.settings_scroll.viewport().width())
         self.assertFalse(window.windowIcon().isNull())
 
+    def test_frozen_runtime_is_explicitly_bundled(self):
+        module = PythonLanguage()
+        with patch.object(sys, "frozen", True, create=True), patch.object(sys, "_MEIPASS", str(self.path), create=True):
+            self.assertFalse(module.capability("windows").available)
+            runtime = self.path / "runtime/python.exe"
+            runtime.parent.mkdir()
+            runtime.touch()
+            self.assertTrue(module.capability("windows").available)
+            self.assertEqual(module.runtime_executable(), runtime)
+            self.assertFalse(module.capability("android").available)
+
     def test_manifest_owner_must_match_language(self):
         data = json.loads((self.path / "course.json").read_text())
         data["language"] = "python"

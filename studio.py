@@ -213,9 +213,20 @@ class Studio(QWidget):
 if __name__ == "__main__":
     from learning_studio.desktop import LearningWindow
     app = QApplication(sys.argv)
-    folder = Path(os.environ.get("LOCALAPPDATA", Path.home())) / "GitDone"
+    testing = "--self-test" in sys.argv
+    workspace = tempfile.TemporaryDirectory(prefix="gitdone-selftest-") if testing else None
+    folder = Path(workspace.name) if workspace else Path(os.environ.get("LOCALAPPDATA", Path.home())) / "GitDone"
     folder.mkdir(exist_ok=True)
-    window = LearningWindow(Progress(folder / "fortschritt.sqlite"))
+    progress = Progress(folder / "fortschritt.sqlite")
+    window = LearningWindow(progress)
     window.resize(1100, 800)
     window.show()
-    sys.exit(app.exec())
+    if testing:
+        from learning_studio.selftest import configure
+        configure(window, app)
+    exit_code = app.exec()
+    window.close()
+    progress.db.close()
+    if workspace:
+        workspace.cleanup()
+    sys.exit(exit_code)

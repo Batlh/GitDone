@@ -22,7 +22,19 @@ work="$(mktemp -d)"
 export XDG_CACHE_HOME="$work/cache"
 export GRADLE_USER_HOME="$work/gradle"
 mkdir -p "$XDG_CACHE_HOME" "$GRADLE_USER_HOME"
-trap 'rm -rf "$work"' EXIT
+cleanup() {
+    status=$?
+    # Gradle helpers can still finish writing after assembly. Cleanup must retain the build result.
+    cd /tmp
+    for attempt in 1 2 3; do
+        if rm -rf -- "$work"; then exit "$status"; fi
+        sleep 1
+    done
+    echo "Temporary build cleanup incomplete; runner disposal will remove the remainder" >&2
+    exit "$status"
+}
+trap cleanup EXIT
+printf 'org.gradle.daemon=false\n' > "$GRADLE_USER_HOME/gradle.properties"
 # Buildozer prints the whole process environment on failure; never put it into an uploaded artifact.
 exec > >(awk '/^E ENVIRONMENT:/ {hidden=1; print "[Buildozer environment dump omitted]"; fflush(); next}
 hidden && /^E Buildozer failed/ {hidden=0}
