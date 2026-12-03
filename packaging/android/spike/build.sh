@@ -1,0 +1,117 @@
+#!/usr/bin/env bash
+# Candidate: run on Ubuntu 24.04 with Python 3.12, JDK 21, Android/AOSP build dependencies.
+set -euo pipefail
+src="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+out="$(realpath -m "${1:-$PWD/android-spike-artifacts}")"
+mkdir -p "$out"
+work="$(mktemp -d)"
+export XDG_CACHE_HOME="$work/cache"
+export GRADLE_USER_HOME="$work/gradle"
+mkdir -p "$XDG_CACHE_HOME" "$GRADLE_USER_HOME"
+trap 'rm -rf "$work"' EXIT
+# Buildozer prints the whole process environment on failure; never put it into an uploaded artifact.
+exec > >(awk '/^E ENVIRONMENT:/ {hidden=1; print "[Buildozer environment dump omitted]"; fflush(); next}
+hidden && /^E Buildozer failed/ {hidden=0}
+hidden {next}
+{print; fflush()}' | tee "$out/BUILD.log") 2>&1
+python -m venv "$work/venv"
+source "$work/venv/bin/activate"
+python -m pip install --no-cache-dir -r "$src/requirements-build.txt"
+python -m pip freeze > "$out/pip-freeze.txt"
+python --version
+java -version
+{
+  python --version
+  java -version
+  printf 'PySide6=6.12.1\nShiboken6=6.12.1\nTarget CPython=3.14.2 (experimental only)\nABI=arm64-v8a\n'
+} > "$out/toolchain-versions.txt" 2>&1
+git clone --depth=1 --branch v6.12.1 https://code.qt.io/pyside/pyside-setup.git "$work/qt"
+test "$(git -C "$work/qt" rev-parse HEAD)" = 64a6b68ee0c82fe10e73235113f6362593c33a9a
+mkdir -p "$work/wheels" "$work/app"
+cp "$src/main.py" "$work/app/main.py"
+cd "$work/wheels"
+base=https://download.qt.io/official_releases/QtForPython
+pyside=pyside6-6.12.1-6.12.1-cp310-abi3-android_aarch64.whl
+shiboken=shiboken6-6.12.1-6.12.1-cp310-abi3-android_aarch64.whl
+curl -fLsS --retry 3 -o "$pyside" "$base/pyside6/$pyside"
+curl -fLsS --retry 3 -o "$shiboken" "$base/shiboken6/$shiboken"
+printf '%s  %s\n' c6bc0410f327d26508e5ed906ae73b5d0bd665824237a79e7e83eff9da20dae5 "$pyside" 4ebb902c62b73b24785f250b307130061b33af685c461a9c087f170af1c29fce "$shiboken" > "$out/wheel-sha256.txt"
+sha256sum -c "$out/wheel-sha256.txt"
+# Explicit SDK build-tools pin. The Qt downloader would otherwise install the newest available.
+sdk="$HOME/.pyside6_android_deploy/android-sdk"
+mkdir -p "$sdk"
+cmdtools=commandlinetools-linux-14742923_latest.zip
+curl -fLsS --retry 3 -o "$work/$cmdtools" "https://dl.google.com/android/repository/$cmdtools"
+printf '%s  %s\n' 04453066b540409d975c676d781da1477479dde3761310f1a7eb92a1dfb15af7 "$work/$cmdtools" | sha256sum -c
+unzip -q "$work/$cmdtools" -d "$sdk"
+sdkmanager="$sdk/cmdline-tools/bin/sdkmanager"
+"$sdkmanager" --sdk_root="$sdk" --licenses < <(yes)
+"$sdkmanager" --sdk_root="$sdk" 'platform-tools' 'platforms;android-35' 'build-tools;37.0.0' < <(yes)
+# Official Qt v6.12.1 downloader verifies NDK and target CPython archive hashes.
+python "$work/qt/tools/cross_compile_android/main.py" --plat-name=aarch64 --sdk-path "$sdk" --download-only --skip-update --auto-accept-license
+ndk="$HOME/.pyside6_android_deploy/android-ndk/android-ndk-r28c"
+cat "$ndk/source.properties"
+cat "$sdk/build-tools/37.0.0/source.properties"
+grep -q "^Pkg.Revision=37.0.3$" "$sdk/platform-tools/source.properties"
+grep -q "^Pkg.Revision=2$" "$sdk/platforms/android-35/source.properties"
+cd "$work/app"
+args=(--wheel-pyside "$work/wheels/$pyside" --wheel-shiboken "$work/wheels/$shiboken" --sdk-path "$sdk" --ndk-path "$ndk" --name gitdonespike --force --no-install --keep-deployment-files --verbose)
+pyside6-android-deploy --init "${args[@]}"
+test -s pysidedeploy.spec
+test -s buildozer.spec
+grep -Eq '^p4a.commit[[:space:]]*=[[:space:]]*58d21141f17c889bf8585f5665921d72028f8831[[:space:]]*$' buildozer.spec
+# Qt6Core metadata normally adds INTERNET and WRITE_EXTERNAL_STORAGE; the offline spike needs neither.
+python - <<'PY_PERMISSIONS'
+from pathlib import Path
+import re
+p = Path("buildozer.spec")
+text = p.read_text()
+text, count = re.subn(r"(?m)^android\.permissions[ \t]*=.*\n", "", text)
+if count != 1:
+    raise SystemExit("Unexpected generated permission configuration")
+text = text.replace("android.allow_backup = True", "android.allow_backup = False")
+text = text.replace("android.api = 35", "android.api = 35\nandroid.skip_update = True")
+text = text.replace("source.dir = .", "source.dir = .\nsource.exclude_dirs = deployment")
+p.write_text(text)
+PY_PERMISSIONS
+python -m buildozer android debug
+cp pysidedeploy.spec "$out/pysidedeploy.spec"
+test ! -f buildozer.spec || cp buildozer.spec "$out/buildozer.spec"
+# Upstream deploy can catch an exception and exit 0, so artifact presence is mandatory.
+mapfile -t apks < <(find . -maxdepth 2 -type f -name '*.apk')
+test "${#apks[@]}" = 1
+apk="$out/GitDone-Android-Spike-arm64-v8a-debug.apk"
+cp "${apks[0]}" "$apk"
+tools="$sdk/build-tools/37.0.0"
+"$tools/aapt" dump badging "$apk" > "$out/apk-badging.txt"
+"$tools/aapt" dump permissions "$apk" > "$out/apk-permissions.txt"
+"$tools/aapt" dump xmltree "$apk" AndroidManifest.xml > "$out/apk-manifest.xmltree.txt"
+grep -q "package: name='org.gitdonespike.gitdonespike'" "$out/apk-badging.txt"
+grep -q "^sdkVersion:'28'" "$out/apk-badging.txt"
+grep -q "^targetSdkVersion:'35'" "$out/apk-badging.txt"
+grep -q '^application-debuggable' "$out/apk-badging.txt"
+grep -Eq 'android:allowBackup.*0x0$' "$out/apk-manifest.xmltree.txt"
+"$tools/apksigner" verify --verbose "$apk" > "$out/apk-signature.txt"
+"$tools/zipalign" -c -P 16 -v 4 "$apk" > "$out/apk-zipalign.txt"
+grep -Eq "^native-code: 'arm64-v8a'[[:space:]]*$" "$out/apk-badging.txt"
+python "$src/verify_native.py" "$apk" > "$out/apk-elf-alignment.txt"
+if grep -qi 'uses-permission' "$out/apk-permissions.txt"; then
+    echo 'FAIL: permission-free spike has an unexpected Android permission' >&2
+    exit 1
+fi
+grep -q 'Verified using v2 scheme (APK Signature Scheme v2): true' "$out/apk-signature.txt"
+python - "$apk" "$src/main.py" <<'PY_PAYLOAD' > "$out/apk-private-content.txt"
+import zipfile, tarfile, hashlib, sys
+from pathlib import Path
+with zipfile.ZipFile(sys.argv[1]) as z, z.open('assets/private.tar') as f, tarfile.open(fileobj=f, mode='r|*') as t:
+    seen = {}
+    for m in t:
+        if m.isfile():
+            seen[m.name] = hashlib.sha256(t.extractfile(m).read()).hexdigest()
+    assert set(seen) == {'main.py', 'p4a_env_vars.txt', 'sitecustomize.py'}, seen
+    assert seen['main.py'] == hashlib.sha256(Path(sys.argv[2]).read_bytes()).hexdigest()
+    for name, sha in sorted(seen.items()):
+        print(name, sha)
+    print('Exact expected private payload: PASS')
+PY_PAYLOAD
+(cd "$out" && sha256sum GitDone-Android-Spike-arm64-v8a-debug.apk > SHA256SUMS.txt)

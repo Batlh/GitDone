@@ -1,0 +1,47 @@
+name: Android PySide6 feasibility
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'packaging/android/spike/**'
+      - '.github/workflows/android-spike.yml'
+  push:
+    paths:
+      - 'packaging/android/spike/**'
+      - '.github/workflows/android-spike.yml'
+    branches:
+      - main
+      - 'integration/**'
+permissions:
+  contents: read
+jobs:
+  android-debug:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1 (Node 24)
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0 (Node 24)
+        with:
+          python-version: '3.12.16'
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0 (Node 24)
+        with:
+          distribution: temurin
+          java-version: '21.0.13.1+2'
+      - name: Host dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y git zip unzip autoconf automake libtool libtool-bin libltdl-dev pkg-config cmake build-essential zlib1g-dev libffi-dev libssl-dev libncurses-dev libegl1 libopengl0 libxkbcommon0
+      - name: Build and verify debug Android spike
+        run: bash packaging/android/spike/build.sh "$RUNNER_TEMP/android-spike-artifacts"
+      - name: Upload verified debug APK and SHA-256
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2 (Node 24)
+        with:
+          name: GitDone-Android-Spike-arm64-v8a-debug
+          path: |
+            ${{ runner.temp }}/android-spike-artifacts/GitDone-Android-Spike-arm64-v8a-debug.apk
+            ${{ runner.temp }}/android-spike-artifacts/SHA256SUMS.txt
+            ${{ runner.temp }}/android-spike-artifacts/apk-*.txt
+            ${{ runner.temp }}/android-spike-artifacts/toolchain-versions.txt
+          if-no-files-found: error

@@ -9,13 +9,21 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, ubuntu-latest]
+        include:
+          - os: windows-2025
+            python: '3.14.10'
+          - os: ubuntu-24.04
+            python: '3.14.10'
+          - os: ubuntu-24.04
+            python: '3.12.16'
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1 (Node 24)
         with:
-          python-version: '3.12'
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0 (Node 24)
+        with:
+          python-version: ${{ matrix.python }}
       - name: Install Linux Qt libraries
         if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y libegl1 libopengl0 libxkbcommon0
@@ -24,5 +32,3 @@ jobs:
       - run: python check_desktop.py
         env:
           QT_QPA_PLATFORM: offscreen
-
-
