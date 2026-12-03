@@ -19,6 +19,11 @@ class ExecutionPlan:
     setup: tuple[Command, ...] = ()
 
 @dataclass(frozen=True)
+class ServiceRequest:
+    runtime_id: str
+    source: str
+
+@dataclass(frozen=True)
 class Capability:
     available: bool
     reason: str = ""
@@ -61,7 +66,7 @@ class Language(Protocol):
     grader: GradingAdapter
     courses: tuple[CourseManifest, ...]
     def capability(self, platform: str) -> Capability: ...
-    def prepare(self, source: str, workspace: Path) -> Command | ExecutionPlan: ...
+    def prepare(self, source: str, workspace: Path) -> Command | ExecutionPlan | ServiceRequest: ...
 
 def current_platform():
     if sys.platform == "android" or hasattr(sys, "getandroidapilevel"):

@@ -3,11 +3,11 @@ import os
 import sys
 import tempfile
 from pathlib import Path
-from PySide6.QtCore import QProcess, QProcessEnvironment, QTimer, Signal
-from PySide6.QtWidgets import QApplication, QLabel, QPlainTextEdit, QVBoxLayout, QWidget
+from PySide6.QtCore import QProcess, QProcessEnvironment, QTimer, Qt, Signal
+from PySide6.QtWidgets import QApplication, QLabel, QPlainTextEdit, QScrollArea, QVBoxLayout, QWidget
 from learning_studio.storage import Progress
 from learning_studio.desktop_widgets import CodeEditor, TextButton as QPushButton
-from learning_studio.languages import LANGUAGES, Command, ExecutionPlan, current_platform
+from learning_studio.languages import LANGUAGES, Command, ExecutionPlan, ServiceRequest, current_platform
 
 
 class Studio(QWidget):
@@ -25,11 +25,17 @@ class Studio(QWidget):
         self.running = False
         self.hide_details = False
         self.temp = None
+        self.service = None
         self.setWindowTitle("GitDone · Learning Studio")
         layout = QVBoxLayout(self)
         self.description = QLabel()
         self.description.setWordWrap(True)
-        layout.addWidget(self.description)
+        self.description_scroll = QScrollArea()
+        self.description_scroll.setWidgetResizable(True)
+        self.description_scroll.setMinimumHeight(64)
+        self.description_scroll.setMaximumHeight(112)
+        self.description_scroll.setWidget(self.description)
+        layout.addWidget(self.description_scroll)
         self.editor = CodeEditor()
         self.editor.textChanged.connect(self.save_draft)
         layout.addWidget(self.editor)
@@ -41,6 +47,7 @@ class Studio(QWidget):
         layout.addWidget(self.stop_button)
         self.log = QPlainTextEdit()
         self.log.setReadOnly(True)
+        self.log.setMinimumSize(0, 0)
         layout.addWidget(self.log)
         self.run_button.clicked.connect(self.start)
         self.stop_button.clicked.connect(lambda: self.abort("CANCELLED", "Abgebrochen"))
@@ -66,9 +73,10 @@ class Studio(QWidget):
         self.editor.set_module(self.module)
         capability = self.module.capability(current_platform())
         self.run_button.setEnabled(capability.available)
+        scope = ("Der Worker besitzt die App-Berechtigungen und kann auf App-Dateien zugreifen."
+                 if current_platform() == "android" else "Der Worker hat Zugriff auf Dateien und Netzwerk deines Benutzerkontos.")
         self.description.setText(exercise.title + "\n" + exercise.description +
-                                 "\nFühre nur eigenen Code aus. Der Worker hat Zugriff auf Dateien "
-                                 "und Netzwerk deines Benutzerkontos.")
+                                 "\nFühre nur eigenen Code aus. " + scope)
         self.editor.setPlainText(self.progress.draft(exercise.id, exercise.starter))
         self.editor.blockSignals(previously_blocked)
         self.log.clear()
@@ -114,9 +122,12 @@ class Studio(QWidget):
                 self.commands = [plan]
             elif isinstance(plan, ExecutionPlan):
                 self.commands = list(plan.setup) + [plan.run]
+            elif isinstance(plan, ServiceRequest):
+                self.start_service(plan)
+                return
             else:
                 raise ValueError("Die Sprachlaufzeit liefert keinen gültigen Ausführungsplan.")
-        except (OSError, ValueError) as error:
+        except (OSError, ValueError, RuntimeError) as error:
             self.log.appendPlainText(f"Ausführung nicht verfügbar: {error}")
             self.finish_run("UNAVAILABLE")
             return
@@ -129,6 +140,36 @@ class Studio(QWidget):
         self.timer.start(self.exercise.timeout_ms)
         self.start_command()
 
+    def start_service(self, plan):
+        if plan.runtime_id != "python.p4a.service.v1" or current_platform() != "android":
+            raise ValueError("Für diese Plattform ist kein gebündelter Service-Adapter verfügbar.")
+        if self.service is None:
+            from learning_studio.android_controller import AndroidWorker
+            self.service = AndroidWorker(self)
+            self.service.stdout.connect(lambda data: self.output.extend(data))
+            self.service.stderr.connect(lambda data: self.stderr.extend(data))
+            self.service.finished.connect(self.service_finished)
+            QApplication.instance().applicationStateChanged.connect(self.application_state)
+        value = self.exercise.cases[self.index][0]
+        if self.exercise.comparison == "legacy":
+            value += "\n"
+        self.current_is_run = True
+        self.service.start(plan.source, value, self.exercise.timeout_ms, self.exercise.max_output_bytes)
+
+    def application_state(self, state):
+        if state != Qt.ApplicationState.ApplicationActive and self.service and self.running:
+            self.abort("CANCELLED", "App pausiert")
+
+    def service_finished(self, code, reason):
+        if reason == "unavailable":
+            self.forced_outcome = "UNAVAILABLE"
+            self.reason = "Das Prozessende konnte nicht bestätigt werden. Bitte die App neu starten."
+        elif reason != "ok":
+            self.reason = self.reason or {"timeout": "Zeitlimit erreicht", "output_limit": "Ausgabelimit erreicht",
+                                         "stopped": "Abgebrochen", "start_failed": "Worker konnte nicht starten",
+                                         "error": "Fehler im Worker"}.get(reason, "Worker-Fehler")
+        self.finished(code)
+
     def start_command(self):
         command = self.commands.pop(0)
         self.current_is_run = not self.commands
@@ -140,6 +181,8 @@ class Studio(QWidget):
         self.proc.closeWriteChannel()
 
     def read(self):
+        if self.service is not None and current_platform() == "android":
+            return
         for chunk, destination in ((bytes(self.proc.readAllStandardOutput()), self.output),
                                    (bytes(self.proc.readAllStandardError()), self.stderr)):
             room = max(0, self.exercise.max_output_bytes - self.output_used)
@@ -152,7 +195,10 @@ class Studio(QWidget):
         if self.running:
             self.forced_outcome = outcome
             self.reason = message
-            self.proc.kill()
+            if self.service is not None and current_platform() == "android":
+                self.service.stop("stopped" if outcome == "CANCELLED" else "error")
+            else:
+                self.proc.kill()
 
     def error(self, error):
         if error == QProcess.ProcessError.FailedToStart and self.running:
@@ -202,31 +248,20 @@ class Studio(QWidget):
         self.run_button.setEnabled(self.module.capability(current_platform()).available)
         self.stop_button.setEnabled(False)
         self.graded.emit(outcome)
+        if getattr(self, "_close_requested", False):
+            QTimer.singleShot(0, self.close)
 
     def closeEvent(self, event):
         if self.running:
             self.abort("CANCELLED", "Fenster geschlossen")
+            if self.service is not None and current_platform() == "android":
+                self._close_requested = True
+                event.ignore()
+                return
             self.proc.waitForFinished(3000)
         super().closeEvent(event)
 
 
 if __name__ == "__main__":
-    from learning_studio.desktop import LearningWindow
-    app = QApplication(sys.argv)
-    testing = "--self-test" in sys.argv
-    workspace = tempfile.TemporaryDirectory(prefix="gitdone-selftest-") if testing else None
-    folder = Path(workspace.name) if workspace else Path(os.environ.get("LOCALAPPDATA", Path.home())) / "GitDone"
-    folder.mkdir(exist_ok=True)
-    progress = Progress(folder / "fortschritt.sqlite")
-    window = LearningWindow(progress)
-    window.resize(1100, 800)
-    window.show()
-    if testing:
-        from learning_studio.selftest import configure
-        configure(window, app)
-    exit_code = app.exec()
-    window.close()
-    progress.db.close()
-    if workspace:
-        workspace.cleanup()
-    sys.exit(exit_code)
+    from learning_studio.app import main
+    sys.exit(main())

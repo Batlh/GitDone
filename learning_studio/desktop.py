@@ -3,7 +3,7 @@ from functools import partial
 from html import escape
 import json
 from pathlib import Path
-from PySide6.QtCore import Qt
+from PySide6.QtCore import QEvent, QTimer, Qt
 from PySide6.QtGui import QFont, QIcon, QKeySequence, QPixmap, QShortcut
 from PySide6.QtWidgets import (QApplication, QBoxLayout, QComboBox, QFormLayout, QFrame,
     QGridLayout, QHBoxLayout, QLabel, QProgressBar, QScrollArea, QSizePolicy,
@@ -44,7 +44,7 @@ class LearningWindow(QWidget):
         self._cards = []
         self.tokens = json.loads((ROOT / "assets/design-tokens.json").read_text(encoding="utf-8"))
         self.setWindowTitle("GitDone · Learning Studio")
-        self.setWindowIcon(QIcon(str(ROOT / "assets/icon/gitdone.ico")))
+        self.setWindowIcon(QIcon(str(ROOT / "assets/icon/gitdone-256.png")))
         QApplication.instance().setWindowIcon(self.windowIcon())
         layout = QVBoxLayout(self)
         layout.setContentsMargins(16, 16, 16, 12)
@@ -69,6 +69,12 @@ class LearningWindow(QWidget):
         self.course_selector.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Fixed)
         self.header_layout.addWidget(self.course_selector, 2)
         layout.addLayout(self.header_layout)
+        self.course_title = QLabel(self.course_selector.currentText())
+        self.course_title.setWordWrap(True)
+        self.course_title.setTextFormat(Qt.TextFormat.PlainText)
+        self.course_title.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
+        layout.addWidget(self.course_title)
+        self.course_selector.currentTextChanged.connect(self.course_title.setText)
         self.body = QBoxLayout(QBoxLayout.Direction.LeftToRight)
         self.navigation = QWidget()
         self.nav_layout = QGridLayout(self.navigation)
@@ -198,6 +204,7 @@ class LearningWindow(QWidget):
         self.study_scroll.setWidgetResizable(True)
         self.study_scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         self.study_scroll.setWidget(self.study)
+        self.study_scroll.viewport().installEventFilter(self)
         self.stack.addWidget(self.study_scroll)
         self.progress_page = QTextBrowser()
         self.progress_page.setOpenExternalLinks(False)
@@ -412,9 +419,21 @@ class LearningWindow(QWidget):
             self.adapt_layout()
             self.place_cards()
 
+    def eventFilter(self, watched, event):
+        if watched is self.study_scroll.viewport() and event.type() == QEvent.Type.Resize:
+            self.fit_study_height()
+        return super().eventFilter(watched, event)
+
+    def fit_study_height(self):
+        height = self.study_scroll.viewport().height()
+        fits = self.width() >= 1050 and height >= self.study.minimumSizeHint().height()
+        self.study.setMaximumHeight(height if fits else 16777215)
+
     def adapt_layout(self):
         compact = self.width() < 1050
         narrow = self.width() < 760
+        self.course_title.setVisible(narrow)
+        self.fit_study_height()
         if compact != self._compact:
             if compact:
                 self.lesson_tabs.addTab(self.material, "Aufgabe")
@@ -575,6 +594,8 @@ class LearningWindow(QWidget):
         return True
 
     def finished(self, outcome):
+        if getattr(self, "_closing", False):
+            QTimer.singleShot(0, self.close)
         self.progress.finish_attempt(self.active_attempt, outcome, self.question_answer)
         if self.studio.exercise.role == "placement" and (outcome != "PASS" or not self.question_answer):
             self.assessing = False
@@ -646,5 +667,10 @@ class LearningWindow(QWidget):
         self.present(self.course.example(self.module["lessons"][self.example_selector.currentIndex()]))
 
     def closeEvent(self, event):
+        if self.studio.running:
+            self._closing = True
+            event.ignore()
+            self.studio.abort("CANCELLED", "Fenster geschlossen")
+            return
         self.studio.close()
         super().closeEvent(event)

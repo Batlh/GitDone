@@ -133,13 +133,16 @@ def run_service(base: Path) -> int:
     budget = _OutputBudget(base, output_cap)
     _atomic_json(base / "status.json", {"run_id": run_id, "state": "running"})
     saved = sys.stdin, sys.stdout, sys.stderr
+    previous_directory = Path.cwd()
     try:
+        os.chdir(base)
         sys.stdin = _Input(base, input_cap)
         sys.stdout = _Output(base / "stdout.bin", budget)
         sys.stderr = _Output(base / "stderr.bin", budget)
         code = execute_trusted(source)
     finally:
         sys.stdin, sys.stdout, sys.stderr = saved
+        os.chdir(previous_directory)
     status = "output_limit" if budget.exceeded else "ok" if code == 0 else "error"
     _atomic_json(base / "status.json", {"run_id": run_id, "state": status,
                                        "exit_code": code, "output_bytes": budget.used})

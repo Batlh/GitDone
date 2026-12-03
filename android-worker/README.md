@@ -1,6 +1,6 @@
 # GitDone | Android Worker Prototype (review-only)
 
-**Status:** executable host reference and p4a service-entry prototype. No Android device/emulator runtime or native GUI controller verification. The process boundary is **lifecycle separation only**, not a security sandbox. This is for trusted, learner-authored local snippets. Do not use untrusted downloads, other users' code, native libraries, external processes, network, or filesystem tasks with this prototype. The candidate is separate from the learning application's runner.
+**Status:** executable host reference and p4a service-entry prototype. No Android device/emulator runtime or native GUI controller verification. The process boundary is **lifecycle separation only**, not a security sandbox. This is for trusted, learner-authored local snippets. Do not use untrusted downloads, other users' code, native libraries, external processes, network, or filesystem tasks with this prototype. The learning application has an explicit ServiceRequest integration candidate. Its native Java/JNI backend still needs compilation and Android lifecycle qualification.
 
 ## Run the actual entry points
 From the extracted `android-worker/` directory (Python 3.12+):
@@ -18,4 +18,4 @@ python -m android_worker lesson.py --input $'230\n' --timeout 5 --output-cap 655
 - `CONTRACT.md`: normative prototype interface and acceptance gates.
 - `ANDROID_INTEGRATION.md`: primary-source evidence from pinned Qt/p4a, open integration questions, and device checklist.
 
-The APK build exercises the separate Qt GUI feasibility spike. Worker lifecycle qualification and target-device tests are separate steps. The learning application's runtime integration remains pending.
+The APK build exercises the separate Qt GUI feasibility spike. Worker lifecycle qualification and target-device tests are separate steps. The application integration candidate is described in ../docs/android-app-integration.md. The existing Qt spike does not include that complete integration.

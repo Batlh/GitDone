@@ -28,7 +28,7 @@ Design-Tokens und freigegebene Icons liegen unter assets.
 
 Die Android-CI prüft den separaten Qt-Spike mit ARM64-Debug-APK. Einzelheiten stehen in [android-spike.md](android-spike.md).
 Der Host-/Service-Kandidat unter android-worker definiert die spätere Transport- und Lifecycle-Schnittstelle.
-Die vollständige Android-Lernoberfläche, ihr nativer Worker-Controller und die Paketierung aller Core-Abhängigkeiten sind noch zu integrieren und auf einem Gerät zu testen.
+main.py öffnet die gemeinsame portable Lernoberfläche einschließlich Kursen, Einstufung und Fortschritt. Der Android-Service-Adapter ist als Integrationskandidat angebunden. Java-/JNI-Brücke, APK-Paketierung und Geräte-Lifecycle sind noch zu qualifizieren. Der Packaging-Vertrag steht in [android-app-integration.md](android-app-integration.md).
 
 Ein portables Desktop-Paket benötigt eine mitgelieferte Interpreter-Laufzeit. In einem eingefrorenen Paket verweist sys.executable auf die Anwendung.
 Das portable Windows-Paket liefert deshalb einen separaten offiziellen CPython-Interpreter unter _internal/runtime mit. Der Python-Adapter verwendet diesen geprüften absoluten Pfad. Fehlt die Laufzeit, deaktiviert der Adapter die Ausführung mit einer Begründung.

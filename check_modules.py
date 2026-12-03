@@ -213,6 +213,25 @@ class ModuleTests(unittest.TestCase):
         self.assertLessEqual(window.settings_page.width(), window.settings_scroll.viewport().width())
         self.assertFalse(window.windowIcon().isNull())
 
+    def test_qa_desktop_actions_and_large_mobile_course_title(self):
+        window = LearningWindow(self.progress)
+        self.windows.append(window)
+        window.resize(1280, 800)
+        window.show()
+        window.begin_button.click()
+        for _ in range(10): APP.processEvents()
+        viewport = window.study_scroll.viewport()
+        self.assertEqual(window.study_scroll.verticalScrollBar().maximum(), 0)
+        for button in (window.hint_button, window.solution_button, window.example_button):
+            self.assertLess(button.mapTo(viewport, button.rect().bottomLeft()).y(), viewport.height())
+        window.resize(390, 780)
+        window.font_size.setValue(30)
+        for _ in range(10): APP.processEvents()
+        self.assertEqual(window.width(), 390)
+        self.assertTrue(window.course_title.isVisible())
+        self.assertEqual(window.course_title.text(), window.course_selector.currentText())
+        self.assertGreaterEqual(window.course_title.height(), window.course_title.heightForWidth(window.course_title.width()))
+
     def test_frozen_runtime_is_explicitly_bundled(self):
         module = PythonLanguage()
         with patch.object(sys, "frozen", True, create=True), patch.object(sys, "_MEIPASS", str(self.path), create=True):

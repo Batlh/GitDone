@@ -28,7 +28,7 @@ Das Artefakt enthält einen Bericht zum statischen Versionsmarker der eingebette
 Der tatsächliche Android-Start und die Runtime-Version auf einem Gerät bleiben gesondert zu prüfen.
 
 Der Worker unter android-worker ist ein separater Kandidat. Seine Host-Tests sind Teil der Desktop-CI.
-Er ist noch nicht mit der Lernoberfläche oder dem Android-Spike verbunden.
+Die gemeinsame Lernoberfläche verwendet ihn über einen expliziten ServiceRequest-Kandidaten. Der bestehende Qt-Spike bleibt separat. Der neue native Controller und das vollständige App-Paket benötigen eigenständige Cloud-/Gerätequalifikation; siehe [android-app-integration.md](android-app-integration.md).
 
 ## Icon
 

@@ -22,7 +22,7 @@ Die Python-Manifestdatei liegt unter courses/python/manifest.json.
 | Editor | EditorSpec liefert Dateiendung, Einrückungsbreite und Syntaxadapter. |
 | Syntax | spans(text, previous_state) liefert Unicode-Position, Länge, Farbrolle sowie den folgenden Blockzustand. Die Qt-Oberfläche übernimmt die Umrechnung auf UTF-16. |
 | Bewertung | preflight(source, requirements) liefert READY, FAIL oder UNAVAILABLE. compare vergleicht tatsächliche und erwartete Ausgabe nach dem Aufgabenvertrag. |
-| Laufzeit | prepare(source, workspace) legt Eingaben und Quellen im frischen Arbeitsordner ab und liefert Command oder ExecutionPlan. Die Methode führt selbst keine Compiler oder Lernprogramme aus. |
+| Laufzeit | prepare(source, workspace) legt Eingaben und Quellen im frischen Arbeitsordner ab und liefert Command, ExecutionPlan oder ServiceRequest. Die Methode führt selbst keine Compiler oder Lernprogramme aus. |
 | Mehrstufige Laufzeit | ExecutionPlan enthält asynchrone Vorbereitungsschritte und einen abschließenden Laufbefehl. stdin wird an den Laufbefehl übergeben. Zeit- und Ausgabelimit gelten pro Testfall einschließlich Vorbereitung. |
 | Plattform | capability(platform) liefert Verfügbarkeit und eine verständliche Begründung. Bekannte Plattform-IDs sind windows, linux, macos und android. |
 
@@ -30,6 +30,8 @@ Sprachabhängige Strukturregeln liegen als Daten in structural_requirements. Ihr
 Das jeweilige Bewertungsmodul interpretiert die weiteren Parameter. Fehlende Bewertungsfähigkeiten ergeben UNAVAILABLE.
 Die Python-spezifische Syntax-, AST- und Laufzeitlogik befindet sich unter learning_studio/adapters/python.py.
 Der generische Core verwendet Ausgaben, IDs, Rollen und Beobachtungen.
+
+ServiceRequest enthält eine feste gebündelte runtime_id und den Quelltext für einen Plattform-Service. Die Qt-Oberfläche führt diesen Quelltext nicht selbst aus. Derzeit ist python.p4a.service.v1 explizit registriert. Kursdateien dürfen weder Laufzeitbibliotheken noch Service-Klassen auswählen. Der Android-Adapter meldet Verfügbarkeit erst bei initialisierter nativer Brücke; vollständige Gerätequalifikation bleibt gesondert.
 
 ## Vertrauen und Offlinebetrieb
 
@@ -53,6 +55,6 @@ Es prüft Kurs-/Sprachtrennung, fehlende Runner, API-Versionen und die Abweisung
 Die produktive Registrierung enthält weiterhin Python.
 
 Der Desktop beendet bisher den direkten Worker. Betriebssystemseitige Isolation und Prozessbaum-Bereinigung bleiben offen.
-Android benötigt einen separat geprüften Service-Controller. Der Kandidat unter android-worker ist noch nicht mit der Lernoberfläche verbunden.
+Android benötigt einen separat geprüften Service-Controller. Die gemeinsame Lernoberfläche ist über ServiceRequest und learning_studio/android_controller.py mit dem Worker-Kandidaten verbunden. Die native Java-/JNI-Brücke unter android-native benötigt Cloud-Kompilierung und Gerätetests. Ihr aktueller Prüfstatus steht in android-app-integration.md.
 Die Android-CI baut den separaten Qt-Spike und prüft dessen native Bibliotheken, Manifest und Debug-Artefakt.
 Gerätestart, Tastatur, Screenreader und Android-Worker-Lifecycle sind gesondert zu prüfen.

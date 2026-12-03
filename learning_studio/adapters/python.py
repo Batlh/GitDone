@@ -124,6 +124,10 @@ class PythonLanguage:
         return executable if executable.is_file() else None
 
     def capability(self, platform):
+        if platform == "android":
+            from ..android_native import availability
+            available, reason = availability()
+            return Capability(available, reason)
         if getattr(sys, "frozen", False) and platform != "windows":
             return Capability(False, "Für dieses Anwendungspaket ist keine passende Sprachlaufzeit gebündelt.")
         if getattr(sys, "frozen", False) and self.runtime_executable() is None:
@@ -136,6 +140,9 @@ class PythonLanguage:
         capability = self.capability(current_platform())
         if not capability.available:
             raise ValueError(capability.reason)
+        if current_platform() == "android":
+            from ..languages import ServiceRequest
+            return ServiceRequest("python.p4a.service.v1", source)
         script = workspace / "uebung.py"
         script.write_text(source, encoding="utf-8")
         return Command(str(self.runtime_executable()), ("-I", "-X", "utf8", "-u", str(script)))
