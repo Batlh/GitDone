@@ -24,6 +24,11 @@ class GitDoneCoreDepsRecipe(Recipe):
         self.ctx.python_recipe.site_packages_filen_blacklist = [
             value for value in self.ctx.python_recipe.site_packages_filen_blacklist if value != "*.py"
         ]
+        # These official wheels contain resource/test files too. Preserve their
+        # complete audited members rather than dropping a directory called tests.
+        self.ctx.python_recipe.site_packages_dir_blacklist = {
+            value for value in self.ctx.python_recipe.site_packages_dir_blacklist if value != "tests"
+        }
         root = Path(self.ctx.python_recipe.get_python_root(arch))
         host = Path(self.ctx.hostpython)
         work = Path(self.get_build_dir(arch.arch))
