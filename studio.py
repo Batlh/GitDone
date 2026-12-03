@@ -4,18 +4,22 @@ import sys
 import tempfile
 from pathlib import Path
 from PySide6.QtCore import QProcess, QProcessEnvironment, QTimer, Signal
-from PySide6.QtWidgets import QApplication, QLabel, QPlainTextEdit, QPushButton, QVBoxLayout, QWidget
-from course import EXERCISE, Progress
-from learning_studio.languages import LANGUAGES
-from learning_studio.grading import ast_check, compare_output
+from PySide6.QtWidgets import QApplication, QLabel, QPlainTextEdit, QVBoxLayout, QWidget
+from learning_studio.storage import Progress
+from learning_studio.desktop_widgets import CodeEditor, TextButton as QPushButton
+from learning_studio.languages import LANGUAGES, Command, ExecutionPlan, current_platform
 
 
 class Studio(QWidget):
     graded = Signal(str)
 
-    def __init__(self, progress, exercise=EXERCISE):
+    def __init__(self, progress, exercise=None, registry=LANGUAGES):
+        if exercise is None:
+            from course import EXERCISE
+            exercise = EXERCISE
         super().__init__()
         self.progress = progress
+        self.registry = registry
         self.exercise = exercise
         self.before_start = lambda: True
         self.running = False
@@ -26,10 +30,11 @@ class Studio(QWidget):
         self.description = QLabel()
         self.description.setWordWrap(True)
         layout.addWidget(self.description)
-        self.editor = QPlainTextEdit()
+        self.editor = CodeEditor()
         self.editor.textChanged.connect(self.save_draft)
         layout.addWidget(self.editor)
         self.run_button = QPushButton("Code prüfen")
+        self.run_button.setObjectName("primaryAction")
         self.stop_button = QPushButton("Stoppen")
         self.stop_button.setEnabled(False)
         layout.addWidget(self.run_button)
@@ -55,15 +60,23 @@ class Studio(QWidget):
     def set_exercise(self, exercise):
         if self.running:
             raise RuntimeError("Die laufende Prüfung muss zuerst beendet werden")
+        previously_blocked = self.editor.blockSignals(True)
         self.exercise = exercise
+        self.module = self.registry.get(exercise.language)
+        self.editor.set_module(self.module)
+        capability = self.module.capability(current_platform())
+        self.run_button.setEnabled(capability.available)
         self.description.setText(exercise.title + "\n" + exercise.description +
                                  "\nFühre nur eigenen Code aus. Der Worker hat Zugriff auf Dateien "
-                                 "und Netzwerk deines Windows-Kontos.")
-        self.editor.blockSignals(True)
+                                 "und Netzwerk deines Benutzerkontos.")
         self.editor.setPlainText(self.progress.draft(exercise.id, exercise.starter))
-        self.editor.blockSignals(False)
+        self.editor.blockSignals(previously_blocked)
         self.log.clear()
-        if self.progress.passed(exercise.id, exercise.course_version):
+        self.run_button.setToolTip(capability.reason)
+        if not capability.available:
+            self.description.setText(self.description.text() + "\n" + capability.reason)
+            self.log.setPlainText(capability.reason)
+        elif self.progress.passed(exercise.id, exercise.course_version):
             self.log.setPlainText("Diese Aufgabe hast du bereits gelöst.")
 
     def start(self):
@@ -78,27 +91,31 @@ class Studio(QWidget):
         self.run_button.setEnabled(False)
         self.stop_button.setEnabled(True)
         self.log.clear()
-        try:
-            if not ast_check(self.source, self.exercise.structural_requirements):
-                self.log.setPlainText("Prüfe die in der Aufgabe verlangten Sprachkonstrukte.")
-                self.finish_run("FAIL")
-                return
-        except SyntaxError as error:
-            self.log.setPlainText(f"SyntaxError in Zeile {error.lineno}: {error.msg}")
-            self.finish_run("FAIL")
-            return
-        except ValueError as error:
-            self.log.setPlainText(str(error))
+        capability = self.module.capability(current_platform())
+        if not capability.available:
+            self.log.setPlainText(capability.reason)
             self.finish_run("UNAVAILABLE")
+            return
+        preflight = self.module.grader.preflight(self.source, self.exercise.structural_requirements)
+        if preflight.outcome != "READY":
+            self.log.setPlainText(preflight.message)
+            self.finish_run(preflight.outcome)
             return
         self.next_case()
 
     def next_case(self):
         self.output = bytearray()
         self.stderr = bytearray()
+        self.output_used = 0
         try:
             self.temp = tempfile.TemporaryDirectory()
-            command = LANGUAGES.get(self.exercise.language).prepare(self.source, Path(self.temp.name))
+            plan = self.module.prepare(self.source, Path(self.temp.name))
+            if isinstance(plan, Command):
+                self.commands = [plan]
+            elif isinstance(plan, ExecutionPlan):
+                self.commands = list(plan.setup) + [plan.run]
+            else:
+                raise ValueError("Die Sprachlaufzeit liefert keinen gültigen Ausführungsplan.")
         except (OSError, ValueError) as error:
             self.log.appendPlainText(f"Ausführung nicht verfügbar: {error}")
             self.finish_run("UNAVAILABLE")
@@ -109,19 +126,25 @@ class Studio(QWidget):
                 env.insert(key, os.environ[key])
         self.proc.setProcessEnvironment(env)
         self.proc.setWorkingDirectory(self.temp.name)
+        self.timer.start(self.exercise.timeout_ms)
+        self.start_command()
+
+    def start_command(self):
+        command = self.commands.pop(0)
+        self.current_is_run = not self.commands
         self.proc.start(command.executable, list(command.arguments))
-        value = self.exercise.cases[self.index][0]
-        if self.exercise.comparison == "legacy":
+        value = self.exercise.cases[self.index][0] if self.current_is_run else ""
+        if self.current_is_run and self.exercise.comparison == "legacy":
             value += "\n"
         self.proc.write(value.encode("utf-8"))
         self.proc.closeWriteChannel()
-        self.timer.start(self.exercise.timeout_ms)
 
     def read(self):
         for chunk, destination in ((bytes(self.proc.readAllStandardOutput()), self.output),
                                    (bytes(self.proc.readAllStandardError()), self.stderr)):
-            room = max(0, self.exercise.max_output_bytes - len(self.output) - len(self.stderr))
+            room = max(0, self.exercise.max_output_bytes - self.output_used)
             destination.extend(chunk[:room])
+            self.output_used += min(len(chunk), room)
             if len(chunk) > room:
                 self.abort("FAIL", "Ausgabelimit erreicht")
 
@@ -139,15 +162,20 @@ class Studio(QWidget):
     def finished(self, code, *args):
         if not self.running:
             return
-        self.timer.stop()
         self.read()
+        if not self.current_is_run and not self.reason and code == 0:
+            self.output.clear()
+            self.stderr.clear()
+            self.start_command()
+            return
+        self.timer.stop()
         if self.temp is not None:
             self.temp.cleanup()
             self.temp = None
         value, expected = self.exercise.cases[self.index]
         actual = self.output.decode("utf-8", errors="replace")
         errors = self.stderr.decode("utf-8", errors="replace")
-        ok = not self.reason and code == 0 and compare_output(actual, expected, self.exercise.comparison)
+        ok = self.current_is_run and not self.reason and code == 0 and self.module.grader.compare(actual, expected, self.exercise.comparison)
         self.correct &= ok
         status = "richtig" if ok else "erneut versuchen"
         if not self.hide_details:
@@ -171,7 +199,7 @@ class Studio(QWidget):
             self.progress.complete(self.exercise.id, self.exercise.course_version)
             self.log.appendPlainText("Aufgabe abgeschlossen.")
         self.running = False
-        self.run_button.setEnabled(True)
+        self.run_button.setEnabled(self.module.capability(current_platform()).available)
         self.stop_button.setEnabled(False)
         self.graded.emit(outcome)
 

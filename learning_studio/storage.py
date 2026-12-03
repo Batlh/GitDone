@@ -16,6 +16,14 @@ class Progress:
             self.db.execute("CREATE TABLE IF NOT EXISTS learning_state (course TEXT, version TEXT, module TEXT, state TEXT, confirmed TEXT, retest INTEGER DEFAULT 0, PRIMARY KEY(course, version, module))")
             self.db.execute("CREATE TABLE IF NOT EXISTS learning_attempt (id TEXT PRIMARY KEY, course TEXT, version TEXT, module TEXT, item TEXT, question TEXT, source TEXT, fresh INTEGER, hints INTEGER DEFAULT 0, solution INTEGER DEFAULT 0, outcome TEXT, concept INTEGER, created TEXT)")
             self.db.execute("CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT)")
+            self.db.execute("CREATE TABLE IF NOT EXISTS course_owner (course TEXT PRIMARY KEY, language TEXT NOT NULL)")
+            owners_migrated = self.db.execute("SELECT 1 FROM settings WHERE key='course-owners-v1'").fetchone()
+            if owners_migrated is None:
+                # Earlier application versions had only the bundled Python module.
+                for table in ("learning_attempt", "learning_state", "learning_seen"):
+                    self.db.execute(f"INSERT OR IGNORE INTO course_owner SELECT DISTINCT course,'python' FROM {table}")
+                self.db.execute("INSERT INTO settings VALUES ('course-owners-v1','1')")
+
             migrated = self.db.execute("SELECT 1 FROM settings WHERE key='versioned-completion'").fetchone()
             if migrated is None:
                 self.db.execute("""INSERT INTO exercise (id,draft,passed)
@@ -60,11 +68,22 @@ class Progress:
         with self.db:
             self.db.execute("INSERT INTO settings VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value=excluded.value", (key, value))
 
+    def _check_owner(self, course):
+        row = self.db.execute("SELECT language FROM course_owner WHERE course=?", (course.id,)).fetchone()
+        if row is not None and row[0] != course.language:
+            raise ValueError("Diese Kurs-ID ist einem anderen Sprachmodul zugeordnet.")
+
+    def _bind_owner(self, course):
+        self._check_owner(course)
+        self.db.execute("INSERT OR IGNORE INTO course_owner VALUES (?,?)", (course.id,course.language))
+
     def seen(self, course, item):
+        self._check_owner(course)
         return self.db.execute("SELECT 1 FROM learning_seen WHERE course=? AND version=? AND item=?", (course.id, course.version, item)).fetchone() is not None
 
     def expose(self, course, items):
         with self.db:
+            self._bind_owner(course)
             self.db.executemany("INSERT OR IGNORE INTO learning_seen VALUES (?, ?, ?)", [(course.id, course.version, item) for item in items])
 
     def begin_attempt(self, course, module_id, task, question=None):
@@ -72,6 +91,7 @@ class Progress:
         items = [task.id] + ([question["id"]] if question else [])
         with self.db:
             self.db.execute("BEGIN IMMEDIATE")
+            self._bind_owner(course)
             fresh = all(not self.seen(course, item) for item in items)
             self.db.execute("INSERT INTO learning_attempt (id,course,version,module,item,question,source,fresh,created) VALUES (?,?,?,?,?,?,?,?,?)",
                             (attempt,course.id,course.version,module_id,task.id,question["id"] if question else None,task.role,int(fresh),datetime.now(timezone.utc).isoformat()))
@@ -84,10 +104,12 @@ class Progress:
                             (int(not solution),int(solution),attempt))
 
     def state(self, course, module_id):
+        self._check_owner(course)
         row = self.db.execute("SELECT state FROM learning_state WHERE course=? AND version=? AND module=?", (course.id,course.version,module_id)).fetchone()
         return row[0] if row else "NEW"
 
     def states(self, course):
+        self._check_owner(course)
         result = {}
         today = datetime.now(timezone.utc).date()
         for module, state, confirmed in self.db.execute("SELECT module,state,confirmed FROM learning_state WHERE course=? AND version=?", (course.id,course.version)):
@@ -118,10 +140,12 @@ class Progress:
 
     def skip_module(self, course, module_id):
         with self.db:
+            self._bind_owner(course)
             self.db.execute("INSERT INTO learning_state VALUES (?,?,?,?,NULL,0) ON CONFLICT(course,version,module) DO UPDATE SET state=excluded.state",
                             (course.id,course.version,module_id,"MANUAL_SKIP"))
 
     def start_learning(self, course, module_id):
         with self.db:
+            self._bind_owner(course)
             self.db.execute("INSERT OR IGNORE INTO learning_state VALUES (?,?,?,'LEARNING',NULL,0)",
                             (course.id, course.version, module_id))

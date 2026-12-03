@@ -43,6 +43,8 @@ git clone --depth=1 --branch v6.12.1 https://code.qt.io/pyside/pyside-setup.git 
 test "$(git -C "$work/qt" rev-parse HEAD)" = 64a6b68ee0c82fe10e73235113f6362593c33a9a
 mkdir -p "$work/wheels" "$work/app"
 cp "$src/main.py" "$work/app/main.py"
+cp "$src/../../../assets/icon/gitdone-512.png" "$work/gitdone-icon.png"
+(cd "$work" && sha256sum gitdone-icon.png) >> "$out/toolchain-versions.txt"
 cd "$work/wheels"
 base=https://download.qt.io/official_releases/QtForPython
 pyside=pyside6-6.12.1-6.12.1-cp310-abi3-android_aarch64.whl
@@ -75,14 +77,28 @@ test -s pysidedeploy.spec
 test -s buildozer.spec
 grep -Eq '^p4a.commit[[:space:]]*=[[:space:]]*58d21141f17c889bf8585f5665921d72028f8831[[:space:]]*$' buildozer.spec
 # Qt6Core metadata normally adds INTERNET and WRITE_EXTERNAL_STORAGE; the offline spike needs neither.
-python - <<'PY_PERMISSIONS'
+python - "$work/gitdone-icon.png" "$src/../icons" "$work/icon-resources" <<'PY_PERMISSIONS'
 from pathlib import Path
 import re
+import sys
+import shutil
+resources = Path(sys.argv[3])
+resources.mkdir()
+for source in Path(sys.argv[2]).glob("mipmap-*"):
+    destination = resources / source.name
+    shutil.copytree(source, destination)
+    for name in ("ic_launcher.xml", "ic_launcher_round.xml"):
+        path = destination / name
+        if path.exists():
+            path.rename(destination / name.replace("ic_launcher", "icon"))
 p = Path("buildozer.spec")
 text = p.read_text()
 text, count = re.subn(r"(?m)^android\.permissions[ \t]*=.*\n", "", text)
 if count != 1:
     raise SystemExit("Unexpected generated permission configuration")
+text, count = re.subn(r"(?m)^icon\.filename[ \t]*=.*\n", lambda _: f"icon.filename = {sys.argv[1]}\nandroid.add_resources = {resources.as_posix()}\n", text)
+if count != 1:
+    raise SystemExit("Unexpected generated icon configuration")
 text = text.replace("android.allow_backup = True", "android.allow_backup = False")
 text = text.replace("android.api = 35", "android.api = 35\nandroid.skip_update = True")
 text = text.replace("source.dir = .", "source.dir = .\nsource.exclude_dirs = deployment")
@@ -119,6 +135,15 @@ grep -Eq 'android:allowBackup.*0x0$' "$out/apk-manifest.xmltree.txt"
 "$tools/zipalign" -c -P 16 -v 4 "$apk" > "$out/apk-zipalign.txt"
 grep -Eq "^native-code: 'arm64-v8a'[[:space:]]*$" "$out/apk-badging.txt"
 python "$src/verify_native.py" "$apk" > "$out/apk-elf-alignment.txt"
+python - "$apk" <<'PY_ICON' > "$out/apk-icon-resources.txt"
+import sys
+import zipfile
+with zipfile.ZipFile(sys.argv[1]) as archive:
+    for qualifier in ("v26", "v33"):
+        names = [name for name in archive.namelist() if "mipmap-anydpi-" + qualifier in name and name.endswith("/icon.xml")]
+        assert len(names) == 1, (qualifier, names)
+        print(names[0], "adaptive icon resource present")
+PY_ICON
 python - "$apk" "$target_python" <<'PY_VERSION' > "$out/apk-cpython-version.txt"
 import re
 import sys

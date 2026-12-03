@@ -1,19 +1,35 @@
-# Architektur und Erweiterungen
+# Architektur
 
-Der Lernkern unter learning_studio ist GUI-unabhängig. Das Kursformat wird mit jsonschema gegen das mitgelieferte Schema geprüft. Diese zusätzliche Abhängigkeit muss für Android gesondert paketiert und getestet werden.
-Kurse beschreiben Sprache, Aufgabe, Eingaben und erwartete Ergebnisse als versioniertes JSON.
-Der Desktop lädt diese Angaben und verwendet das passende registrierte Sprachmodul.
-Sprachmodule implementieren Language.prepare und liefern einen ausführbaren Befehl für einen frischen Arbeitsordner.
-Damit können beispielsweise JavaScript oder kompilierte Sprachen eigene Runner und Runtimes ergänzen.
-Derzeit ist ausschließlich Python implementiert. Compiler, Runtime-Auslieferung und mehrstufige Builds sind pro Sprache zu entwickeln und zu prüfen.
-Bewertung und SQLite-Lernstand verwenden Aufgaben-IDs unabhängig vom Frontend.
-Die Desktop-Prozesssteuerung bleibt im Qt-Frontend. Android benötigt eine eigene abbrechbare Prozesssteuerung.
-Bestehender Lernstand aus dem ersten Prototyp wird beim Öffnen übernommen.
+GitDone besteht aus einem sprachneutralen Lernkern, explizit registrierten Sprachmodulen und plattformspezifischen Oberflächen und Prozesssteuerungen.
+Die versionierten Verträge und der Erweiterungsweg sind in [module-api.md](module-api.md) beschrieben.
 
-## Grenzen und nächste Schritte
+## Lernkern
 
-Der Desktop lädt den versionierten Anfängerkurs mit zwölf Modulen. Das bisherige v1-Aufgabenformat und dessen Lernstand bleiben separat kompatibel.
-Worker haben die Rechte des aufrufenden Kontos. Stoppen beendet bisher nur den direkten Prozess.
-Ein paketierter Desktop benötigt eine separate Interpreter-Laufzeit. sys.executable verweist in einem PyInstaller-Paket auf die Anwendung.
-Ein Desktop-Release wird erst nach Prüfung der mitgelieferten Laufzeit bereitgestellt.
-Android-Frontend, Runtime-Spike, Geräteprüfung und signierte APK stehen aus.
+Kursparser, Ausgabeformate, SQLite-Lernstand, Einstufung und Routing verwenden Sprach-, Kurs-, Aufgaben- und Kompetenz-IDs.
+jsonschema prüft das mitgelieferte Kursformat. Kursmanifeste ordnen geprüfte Inhalte ihrem Sprachmodul zu.
+Beobachtungen werden pro Kursversion gespeichert. Die Datenbank schützt die dauerhafte Zuordnung einer Kurs-ID zu ihrem Sprachmodul.
+Vorhandene v1-Entwürfe und Kursversuche werden bei den implementierten Migrationen übernommen.
+
+## Sprachmodule
+
+Die gebündelte Registrierung steht in learning_studio/bundled.py.
+Python ist das erste produktive Modul und liefert Editor-, Syntax-, Bewertungs- und Laufzeitadapter.
+Neue Sprachen können eigene Adapter und Manifeste ergänzen.
+Ein Testmodul weist den gemeinsamen Ablauf einschließlich asynchroner Vorbereitungsschritte nach.
+
+## Desktop
+
+Die Qt-Oberfläche zeigt Kursübersicht, Aufgaben, Lernstand und Einstellungen aus den geladenen Kursdaten.
+Ein gemeinsamer Runner steuert Command und ExecutionPlan mit QProcess, frischem Arbeitsordner, stdin, getrennter Ausgabe, Timeout und Ausgabelimit.
+Die Oberfläche passt sich mit Splitter, Reitern, umgebrochener Navigation und scrollbaren Inhalten an die Fenstergröße an.
+Design-Tokens und freigegebene Icons liegen unter assets.
+
+## Android und Distribution
+
+Die Android-CI prüft den separaten Qt-Spike mit ARM64-Debug-APK. Einzelheiten stehen in [android-spike.md](android-spike.md).
+Der Host-/Service-Kandidat unter android-worker definiert die spätere Transport- und Lifecycle-Schnittstelle.
+Die vollständige Android-Lernoberfläche, ihr nativer Worker-Controller und die Paketierung aller Core-Abhängigkeiten sind noch zu integrieren und auf einem Gerät zu testen.
+
+Ein portables Desktop-Paket benötigt eine mitgelieferte Interpreter-Laufzeit. In einem eingefrorenen Paket verweist sys.executable auf die Anwendung.
+Der Python-Adapter kennzeichnet diese noch unvollständige Paketierung als nicht verfügbar.
+Worker laufen bisher mit den Rechten des Benutzerkontos. Prozessbaum-Bereinigung und Betriebssystem-Isolation sind offene Plattformaufgaben.

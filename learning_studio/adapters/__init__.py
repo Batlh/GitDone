@@ -1,0 +1,1 @@
+"""Explizit eingebundene, vertrauenswürdige Sprachadapter."""

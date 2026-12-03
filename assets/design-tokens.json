@@ -1,0 +1,65 @@
+{
+  "light": {
+    "bg": "#F3F6FA",
+    "surface": "#FFFFFF",
+    "sub": "#EAF1F8",
+    "text": "#15283B",
+    "muted": "#486078",
+    "line": "#D2DCE8",
+    "primary": "#075BBF",
+    "blue": "#0563D5",
+    "blueText": "#FFFFFF",
+    "success": "#216746",
+    "successbg": "#E4F3E9",
+    "warning": "#89570B",
+    "warnbg": "#FFF1CF",
+    "focus": "#075BBF",
+    "control": "#647C94",
+    "error": "#A62839",
+    "errorbg": "#FCE8EB"
+  },
+  "dark": {
+    "bg": "#101923",
+    "surface": "#172534",
+    "sub": "#203245",
+    "text": "#EDF4FC",
+    "muted": "#B0C5DA",
+    "line": "#34495E",
+    "primary": "#82C6FF",
+    "blue": "#82C6FF",
+    "blueText": "#102033",
+    "success": "#8CE2AA",
+    "successbg": "#1E3C31",
+    "warning": "#FFD686",
+    "warnbg": "#45361F",
+    "focus": "#82C6FF",
+    "control": "#7895B0",
+    "error": "#FFB3BD",
+    "errorbg": "#492C38"
+  },
+  "editor": {
+    "background": "#111C28",
+    "gutter": "#142231",
+    "lineNumber": "#8FA9C3",
+    "syntaxBlue": "#BADFFF",
+    "syntaxGreen": "#9CE7B2"
+  },
+  "brand": {
+    "background": "#15314B",
+    "brackets": "#93D5FF",
+    "check": "#A6E6B8"
+  },
+  "metric": {
+    "spacing": [
+      8,
+      12,
+      16,
+      24,
+      32
+    ],
+    "cardRadius": 12,
+    "buttonRadius": 9,
+    "touchMin": 48,
+    "desktopControlMin": 36
+  }
+}

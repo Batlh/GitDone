@@ -22,7 +22,7 @@
       "$ref": "#/$defs/id"
     },
     "language": {
-      "const": "python"
+      "$ref": "#/$defs/id"
     },
     "locale": {
       "const": "de-DE"
@@ -41,6 +41,26 @@
       "minItems": 1,
       "items": {
         "$ref": "#/$defs/module"
+      }
+    },
+    "competencies": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "title"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "title": {
+            "$ref": "#/$defs/nonempty"
+          }
+        }
       }
     }
   },
@@ -120,52 +140,14 @@
     "structure": {
       "type": "object",
       "required": [
-        "kind",
-        "name"
+        "kind"
       ],
-      "additionalProperties": false,
       "properties": {
         "kind": {
-          "enum": [
-            "assignment",
-            "call-name",
-            "call-argument-name",
-            "binary-operation",
-            "function-definition",
-            "function-return",
-            "import-module"
-          ]
-        },
-        "name": {
-          "$ref": "#/$defs/nonempty"
-        },
-        "call": {
-          "$ref": "#/$defs/nonempty"
+          "$ref": "#/$defs/id"
         }
       },
-      "allOf": [
-        {
-          "if": {
-            "properties": {
-              "kind": {
-                "const": "call-argument-name"
-              }
-            }
-          },
-          "then": {
-            "required": [
-              "call"
-            ]
-          },
-          "else": {
-            "not": {
-              "required": [
-                "call"
-              ]
-            }
-          }
-        }
-      ]
+      "additionalProperties": true
     },
     "exercise": {
       "type": "object",
@@ -400,6 +382,14 @@
         },
         "retest_question": {
           "$ref": "#/$defs/question"
+        },
+        "competency_ids": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/id"
+          }
         }
       }
     }

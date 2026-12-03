@@ -6,6 +6,7 @@ from pathlib import Path
 from jsonschema import Draft202012Validator
 from jsonschema.exceptions import ValidationError
 from .courses import Exercise
+from .languages import LANGUAGES
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -16,6 +17,7 @@ class Curriculum:
     title: str
     language: str
     modules: tuple[dict, ...]
+    competencies: tuple[dict, ...] = ()
 
     def exercise(self, data):
         return Exercise(
@@ -35,14 +37,25 @@ class Curriculum:
                         ((example["stdin"], example["stdout"]),),
                         comparison="exact-lines-lf", starter=example["source"], course_version=self.version)
 
-def load_curriculum(path=None):
-    path = path or ROOT / "courses/python/de/beginner/course.json"
+def load_curriculum(path=None, manifest=None):
+    manifest = manifest or LANGUAGES.course_manifests()[0]
+    path = path or manifest.path
     data = json.loads(Path(path).read_text(encoding="utf-8"))
     schema = json.loads((ROOT / "design/course-schema-v2.json").read_text(encoding="utf-8"))
     try:
         Draft202012Validator(schema).validate(data)
     except ValidationError as error:
         raise ValueError(f"Ungültiger Kurs bei {list(error.absolute_path)}: {error.message}") from error
+    if data["course_id"] != manifest.id or data["language"] != manifest.language or data["locale"] != manifest.locale:
+        raise ValueError("Kurs gehört nicht zum registrierten Sprachmodul")
+    if data["schema_version"] != manifest.schema_version:
+        raise ValueError("Kursformat passt nicht zum registrierten Manifest")
+    competencies = data.get("competencies", [])
+    skill_ids = [item["id"] for item in competencies]
+    if len(set(skill_ids)) != len(skill_ids):
+        raise ValueError("Doppelte Kompetenz-ID")
+    if any(not item.startswith(data["language"] + ".") for item in skill_ids):
+        raise ValueError("Kompetenz gehört nicht zum Sprachmodul")
     seen = {data["course_id"]}
     completed = set()
     for order, module in enumerate(data["modules"], 1):
@@ -50,6 +63,9 @@ def load_curriculum(path=None):
             raise ValueError("Ungültige Reihenfolge oder Voraussetzungen")
         if not module["id"].startswith(data["course_id"] + "."):
             raise ValueError("Modul-ID gehört nicht zum Kurs")
+        declared = module.get("competency_ids", [])
+        if competencies and (not declared or not set(declared) <= set(skill_ids)):
+            raise ValueError("Unbekannte Kompetenzreferenz")
         roles = Counter(task["role"] for task in module["exercises"])
         if roles != {"practice": 2, "checkpoint": 1, "placement": 1, "review": 1}:
             raise ValueError("Aufgabenrollen fehlen oder sind doppelt")
@@ -71,5 +87,5 @@ def load_curriculum(path=None):
                 raise ValueError("Aufgaben-ID gehört nicht zum Modul")
             seen.add(item["id"])
         completed.add(module["id"])
-    return Curriculum(data["course_id"], data["schema_version"], data["title"],
-                      data["language"], tuple(data["modules"]))
+    return Curriculum(data["course_id"], manifest.version, data["title"],
+                      data["language"], tuple(data["modules"]), tuple(competencies))

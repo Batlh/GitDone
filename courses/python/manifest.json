@@ -1,0 +1,16 @@
+{
+  "manifest_version": 1,
+  "language": "python",
+  "module_api_version": 1,
+  "module_version": "1.0.0",
+  "courses": [
+    {
+      "id": "py.de.beginner",
+      "version": "2.0.0-candidate",
+      "title": "Python von Null",
+      "locale": "de-DE",
+      "path": "courses/python/de/beginner/course.json",
+      "schema_version": "2.0.0-candidate"
+    }
+  ]
+}

@@ -36,6 +36,9 @@ jobs:
         env:
           QT_QPA_PLATFORM: offscreen
 
+      - run: python check_modules.py
+        env:
+          QT_QPA_PLATFORM: offscreen
       - name: Worker host contract
         working-directory: android-worker
         run: python -X utf8 -m unittest discover -s tests -v

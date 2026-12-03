@@ -198,7 +198,12 @@
         "correct": 0,
         "explanation": "Kommentare dienen Menschen und werden nicht ausgeführt.",
         "id": "py.de.beginner.m01.start.retest-question"
-      }
+      },
+      "competency_ids": [
+        "python.sequence",
+        "python.program-execution",
+        "python.output-literals"
+      ]
     },
     {
       "id": "py.de.beginner.m02.values",
@@ -412,7 +417,12 @@
         "correct": 1,
         "explanation": "Zwei Strings werden verbunden.",
         "id": "py.de.beginner.m02.values.retest-question"
-      }
+      },
+      "competency_ids": [
+        "python.variables",
+        "python.types",
+        "python.conversion"
+      ]
     },
     {
       "id": "py.de.beginner.m03.arithmetic",
@@ -607,7 +617,12 @@
         "correct": 0,
         "explanation": "Die Ganzzahldivision liefert den abgerundeten Quotienten.",
         "id": "py.de.beginner.m03.arithmetic.retest-question"
-      }
+      },
+      "competency_ids": [
+        "python.arithmetic",
+        "python.integer-division-remainder",
+        "python.expression-precedence"
+      ]
     },
     {
       "id": "py.de.beginner.m04.input",
@@ -817,7 +832,12 @@
         "correct": 1,
         "explanation": "int konvertiert gelesenen Text.",
         "id": "py.de.beginner.m04.input.retest-question"
-      }
+      },
+      "competency_ids": [
+        "python.input",
+        "python.input-conversion",
+        "python.computed-output"
+      ]
     },
     {
       "id": "py.de.beginner.m05.conditions",
@@ -1050,7 +1070,12 @@
         "correct": 1,
         "explanation": "< schließt Gleichheit aus.",
         "id": "py.de.beginner.m05.conditions.retest-question"
-      }
+      },
+      "competency_ids": [
+        "python.comparisons",
+        "python.branching",
+        "python.boundary-testing"
+      ]
     },
     {
       "id": "py.de.beginner.m06.loops",
@@ -1255,7 +1280,12 @@
         "correct": 1,
         "explanation": "while prüft die Bedingung vor dem Körper.",
         "id": "py.de.beginner.m06.loops.retest-question"
-      }
+      },
+      "competency_ids": [
+        "python.for-range",
+        "python.accumulators",
+        "python.while-termination"
+      ]
     },
     {
       "id": "py.de.beginner.m07.strings",
@@ -1459,7 +1489,12 @@
         "correct": 0,
         "explanation": "Der leere String enthält keine Zeichen.",
         "id": "py.de.beginner.m07.strings.retest-question"
-      }
+      },
+      "competency_ids": [
+        "python.string-indexing",
+        "python.string-formatting",
+        "python.empty-strings"
+      ]
     },
     {
       "id": "py.de.beginner.m08.lists",
@@ -1672,7 +1707,12 @@
         "correct": 0,
         "explanation": "split ohne Argument fasst Leerraum zusammen.",
         "id": "py.de.beginner.m08.lists.retest-question"
-      }
+      },
+      "competency_ids": [
+        "python.list-basics",
+        "python.list-mutation-iteration",
+        "python.split-aggregation"
+      ]
     },
     {
       "id": "py.de.beginner.m09.dicts",
@@ -1876,7 +1916,12 @@
         "correct": 1,
         "explanation": "Mengen enthalten eindeutige Werte.",
         "id": "py.de.beginner.m09.dicts.retest-question"
-      }
+      },
+      "competency_ids": [
+        "python.tuples",
+        "python.sets",
+        "python.dictionaries"
+      ]
     },
     {
       "id": "py.de.beginner.m10.functions",
@@ -2155,7 +2200,12 @@
         "correct": 1,
         "explanation": "Die Definition bindet einen Namen; der Körper läuft beim Aufruf.",
         "id": "py.de.beginner.m10.functions.retest-question"
-      }
+      },
+      "competency_ids": [
+        "python.function-definition",
+        "python.parameters-return",
+        "python.decomposition"
+      ]
     },
     {
       "id": "py.de.beginner.m11.errors",
@@ -2364,7 +2414,12 @@
         "correct": 1,
         "explanation": "Division durch null ist nicht definiert.",
         "id": "py.de.beginner.m11.errors.retest-question"
-      }
+      },
+      "competency_ids": [
+        "python.error-categories",
+        "python.try-except",
+        "python.error-testing"
+      ]
     },
     {
       "id": "py.de.beginner.m12.modules",
@@ -2584,7 +2639,158 @@
         "correct": 0,
         "explanation": "import bindet das Modul math; ein Standardbibliotheksmodul braucht kein Netzwerk.",
         "id": "py.de.beginner.m12.modules.retest-question"
-      }
+      },
+      "competency_ids": [
+        "python.imports",
+        "python.builtins",
+        "python.program-composition"
+      ]
+    }
+  ],
+  "competencies": [
+    {
+      "id": "python.sequence",
+      "title": "Ein Programm als Folge von Anweisungen erklären."
+    },
+    {
+      "id": "python.program-execution",
+      "title": "Python-Code eingeben und ausführen."
+    },
+    {
+      "id": "python.output-literals",
+      "title": "Text und Zahlen mit print ausgeben, Anführungszeichen und Zeilenwechsel unterscheiden."
+    },
+    {
+      "id": "python.variables",
+      "title": "Werte Namen zuweisen und ändern."
+    },
+    {
+      "id": "python.types",
+      "title": "int, float, str und bool unterscheiden."
+    },
+    {
+      "id": "python.conversion",
+      "title": "Werte umwandeln und Typfehler vermeiden."
+    },
+    {
+      "id": "python.arithmetic",
+      "title": "Addition, Subtraktion, Multiplikation und Division anwenden."
+    },
+    {
+      "id": "python.integer-division-remainder",
+      "title": "Ganzzahldivision und Rest unterscheiden."
+    },
+    {
+      "id": "python.expression-precedence",
+      "title": "Ausdrücke mit Klammern strukturieren und Grenzfälle verstehen."
+    },
+    {
+      "id": "python.input",
+      "title": "Eingaben mit input lesen."
+    },
+    {
+      "id": "python.input-conversion",
+      "title": "Eingaben in int oder float konvertieren."
+    },
+    {
+      "id": "python.computed-output",
+      "title": "Ausgabe aus mehreren Eingabewerten berechnen."
+    },
+    {
+      "id": "python.comparisons",
+      "title": "Vergleichsoperatoren und boolesche Werte verstehen."
+    },
+    {
+      "id": "python.branching",
+      "title": "if, elif, else richtig einrücken."
+    },
+    {
+      "id": "python.boundary-testing",
+      "title": "Grenzen mit gezielten Testfällen prüfen."
+    },
+    {
+      "id": "python.for-range",
+      "title": "for und range verwenden."
+    },
+    {
+      "id": "python.accumulators",
+      "title": "Akkumulatoren aufbauen."
+    },
+    {
+      "id": "python.while-termination",
+      "title": "while mit erreichbarer Abbruchbedingung einsetzen."
+    },
+    {
+      "id": "python.string-indexing",
+      "title": "Länge, Indizes und Ausschnitte verstehen."
+    },
+    {
+      "id": "python.string-formatting",
+      "title": "Textmethoden und f-Strings anwenden."
+    },
+    {
+      "id": "python.empty-strings",
+      "title": "Sichere Behandlung leerer Texte."
+    },
+    {
+      "id": "python.list-basics",
+      "title": "Listen anlegen, Index und len nutzen."
+    },
+    {
+      "id": "python.list-mutation-iteration",
+      "title": "Elemente hinzufügen und iterieren."
+    },
+    {
+      "id": "python.split-aggregation",
+      "title": "Textzeilen mit split in Werte zerlegen und aggregieren."
+    },
+    {
+      "id": "python.tuples",
+      "title": "Tupel als unveränderliche Gruppen erkennen."
+    },
+    {
+      "id": "python.sets",
+      "title": "Mengen zur Eindeutigkeit verwenden."
+    },
+    {
+      "id": "python.dictionaries",
+      "title": "Schlüssel-Wert-Paare zählen und abrufen."
+    },
+    {
+      "id": "python.function-definition",
+      "title": "Funktionen mit def definieren und aufrufen."
+    },
+    {
+      "id": "python.parameters-return",
+      "title": "Parameter und Rückgabewert unterscheiden."
+    },
+    {
+      "id": "python.decomposition",
+      "title": "Code in überschaubare Teilprobleme zerlegen."
+    },
+    {
+      "id": "python.error-categories",
+      "title": "Syntaxfehler und Laufzeitfehler unterscheiden."
+    },
+    {
+      "id": "python.try-except",
+      "title": "try/except für erwartbare Eingabefehler nutzen."
+    },
+    {
+      "id": "python.error-testing",
+      "title": "Programme mit Grenz- und Fehlerfällen testen."
+    },
+    {
+      "id": "python.imports",
+      "title": "Module über import nutzen."
+    },
+    {
+      "id": "python.builtins",
+      "title": "Geeignete eingebaute Funktionen auswählen."
+    },
+    {
+      "id": "python.program-composition",
+      "title": "Ein kleines Programm aus Eingabe, Schleife, Funktion und Ausgabe planen."
     }
   ]
 }

@@ -29,3 +29,10 @@ Der tatsächliche Android-Start und die Runtime-Version auf einem Gerät bleiben
 
 Der Worker unter android-worker ist ein separater Kandidat. Seine Host-Tests sind Teil der Desktop-CI.
 Er ist noch nicht mit der Lernoberfläche oder dem Android-Spike verbunden.
+
+## Icon
+
+Der Build übernimmt das freigegebene GitDone-Icon aus assets/icon.
+Die zusätzlichen Android-Ressourcen unter packaging/android/icons liefern adaptive Ebenen und die monochrome Variante ab API 33.
+Der Build prüft die enthaltenen adaptiven XML-Ressourcen im APK.
+Launcher-Darstellung und Masken müssen zusätzlich auf einem Android-Gerät geprüft werden.
