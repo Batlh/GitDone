@@ -39,3 +39,5 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
+
+Der Android-QA-Build liefert eine zur veröffentlichten Shiboken-Bibliothek passende gemeinsame C++-Laufzeit aus dem offiziellen Android NDK 30.0.16248370. Die vollständige NDK-NOTICE-Datei, Quellversion und Download-/Dateihashes werden im privaten App-Payload unter licenses/ndk-runtime-* mitgeführt. Die NOTICE ist konservativ vollständig; sie behauptet nicht, dass alle NDK-Komponenten Bestandteil der App sind.

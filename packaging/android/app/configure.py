@@ -7,6 +7,7 @@ import shutil
 p=argparse.ArgumentParser()
 p.add_argument('--repo',type=Path,required=True)
 p.add_argument('--java',type=Path,required=True)
+p.add_argument('--cxx-runtime',type=Path,required=True)
 p.add_argument('--bridge',type=Path,required=True)
 a=p.parse_args()
 cfg=configparser.RawConfigParser()
@@ -22,6 +23,6 @@ app.update({'title':'GitDone Integration QA','package.name':'gitdoneintegrationq
  'requirements':'python3,shiboken6,PySide6,gitdone_coredeps','source.include_exts':'py,json,png,jpg,ico,svg,txt,md,xml,qml,js',
  'source.exclude_dirs':'deployment,.buildozer,bin,__pycache__','source.exclude_patterns':'*.sqlite,*.db,*.pyc',
  'android.add_src':str(a.java.resolve()),
- 'android.add_libs_arm64_v8a':str(a.bridge.resolve())})
+ 'android.add_libs_arm64_v8a':str(a.bridge.resolve())+','+str(a.cxx_runtime.resolve())})
 assert 'services' not in app
 with Path('buildozer.spec').open('w') as stream:cfg.write(stream)

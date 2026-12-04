@@ -8,6 +8,8 @@ import subprocess
 import tarfile
 import tempfile
 import zipfile
+from elf_runtime import elf_interface,check_cpp_interfaces
+from cxx_runtime import RUNTIME_SHA256
 
 p=argparse.ArgumentParser()
 for key in ('apk','out','app','bridge','dexdump','readelf'):p.add_argument('--'+key,type=Path,required=True)
@@ -15,11 +17,14 @@ a=p.parse_args();out=a.out
 sha=lambda data:hashlib.sha256(data).hexdigest()
 payload=json.loads((out/'apk-payload-manifest.json').read_text())
 inputs=json.loads((out/'apk-coredeps-manifest.json').read_text())
+cxx=json.loads((out/'apk-cxx-runtime.json').read_text())
 expected={x['staged']:x['sha256'] for x in payload['files']}
 # Buildozer 1.6.0 injects its own startup helper into .buildozer/android/app.
 # Match the official sdist bytes; never accept an arbitrary extra executable file.
 assert 'sitecustomize.py' not in expected
 expected['sitecustomize.py']='1b807ba58df0b2ad79557e4ef08da39575d1e9db92fed0970060ea3c51b8ae3a'
+assert not (set(expected)&set(cxx['generated_payload']))
+expected.update(cxx['generated_payload'])
 manifest=(out/'apk-manifest.xmltree.txt').read_text()
 assert 'io.github.batlh.gitdone.GitDoneApplication' in manifest
 assert re.search(r'android:extractNativeLibs.*0xffffffff$',manifest,re.M)
@@ -29,6 +34,13 @@ assert 'io.github.batlh.gitdone.LearnerService' in services[0] and ':gitdone_wor
 assert re.search(r'android:exported.*0x0$',services[0],re.M)
 assert re.search(r'android:stopWithTask.*0xffffffff$',services[0],re.M)
 with zipfile.ZipFile(a.apk) as archive:
+ cpp_name='lib/arm64-v8a/libc++_shared.so'
+ assert sha(archive.read(cpp_name))==RUNTIME_SHA256==cxx['runtime_sha256']
+ interfaces={}
+ for name in archive.namelist():
+  if name.startswith('lib/arm64-v8a/') and name.endswith('.so') and name!='lib/arm64-v8a/libpybundle.so':
+   interfaces[name]=elf_interface(archive.read(name))
+ check_cpp_interfaces(interfaces,cpp_name)
  with archive.open('assets/private.tar') as raw,tarfile.open(fileobj=raw,mode='r|*') as tar:
   actual={m.name:sha(tar.extractfile(m).read()) for m in tar if m.isfile()}
  assert set(actual)==set(expected)|{'p4a_env_vars.txt'},(set(actual)-set(expected),set(expected)-set(actual))
@@ -69,6 +81,6 @@ with zipfile.ZipFile(a.apk) as archive:
  assert 'gitdonebridge' in classes['Lio/github/batlh/gitdone/GitDoneApplication;']
  assert 'nativeInitialize' in classes['Lio/github/batlh/gitdone/WorkerBridge;']
  (out/'apk-dex-contract.txt').write_text('\n'.join(sorted(classes)))
-report={'source_commit':payload['commit'],'tracked_payload_files':len(payload['files']),'payload_members':len(actual),'dependency_members':len(deps),'rust_license_members':len(licenses),'bridge_sha256':sha(bridge.read_bytes()),'static_gates':'PASS','device_runtime':'UNVERIFIED'}
+report={'source_commit':payload['commit'],'tracked_payload_files':len(payload['files']),'payload_members':len(actual),'dependency_members':len(deps),'rust_license_members':len(licenses),'bridge_sha256':sha(bridge.read_bytes()),'cxx_runtime_sha256':cxx['runtime_sha256'],'cxx_symbol_gate':'PASS','static_gates':'PASS','device_runtime':'UNVERIFIED'}
 (out/'apk-integrated-review.json').write_text(json.dumps(report,indent=2)+'\n')
 print(json.dumps(report,indent=2))

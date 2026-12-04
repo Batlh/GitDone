@@ -29,12 +29,13 @@ class PackagingTests(unittest.TestCase):
   with tempfile.TemporaryDirectory() as temp:
    root=Path(temp);recipes=root/'deployment/recipes';recipes.mkdir(parents=True)
    (root/'buildozer.spec').write_text('[app]\np4a.bootstrap = qt\np4a.commit = 58d21141f17c889bf8585f5665921d72028f8831\np4a.local_recipes = '+str(recipes)+'\nrequirements = python3,shiboken6,PySide6\n')
-   subprocess.run([sys.executable,str(TOOLS/'configure.py'),'--repo',str(ROOT),'--bridge',str(root/'libgitdonebridge.so'),'--java',str(root/'native/java')],cwd=root,check=True,capture_output=True)
+   subprocess.run([sys.executable,str(TOOLS/'configure.py'),'--repo',str(ROOT),'--bridge',str(root/'libgitdonebridge.so'),'--java',str(root/'native/java'),'--cxx-runtime',str(root/'libc++_shared.so')],cwd=root,check=True,capture_output=True)
    import configparser
    cfg=configparser.RawConfigParser();cfg.read(root/'buildozer.spec');app=cfg['app']
    self.assertEqual(app['package.domain']+'.'+app['package.name'],'io.github.batlh.gitdoneintegrationqa')
    self.assertIn('json',app['source.include_exts'].split(','))
    self.assertIn('gitdone_coredeps',app['requirements'].split(','))
+   self.assertEqual(len(app['android.add_libs_arm64_v8a'].split(',')),2)
    self.assertNotIn('services',app)
    self.assertTrue((recipes/'gitdone_coredeps/wheel-pins.json').is_file())
  def test_wheel_cannot_escape_destination(self):
@@ -49,5 +50,22 @@ class PackagingTests(unittest.TestCase):
  def test_rpds_host_wheel_is_never_accepted(self):
   with self.assertRaises(AssertionError):
    helper.verify_android_extension(Path('rpds_py-2026.9.1-cp314-cp314-manylinux_2_28_x86_64.whl'),'unused',Path('.'))
+
+class RuntimeTests(unittest.TestCase):
+ def test_old_runtime_cannot_pass_observed_loader_regression(self):
+  sys.path.insert(0,str(TOOLS))
+  from elf_runtime import check_cpp_interfaces,MISSING_SYMBOL
+  with self.assertRaisesRegex(ValueError,'__hash_memory'):
+   check_cpp_interfaces({'runtime':(set(),set()),'shiboken':(set(),{MISSING_SYMBOL})},'runtime')
+  check_cpp_interfaces({'runtime':({MISSING_SYMBOL},set()),'shiboken':(set(),{MISSING_SYMBOL})},'runtime')
+ def test_unresolved_cpp_import_fails(self):
+  sys.path.insert(0,str(TOOLS))
+  from elf_runtime import check_cpp_interfaces,MISSING_SYMBOL
+  with self.assertRaisesRegex(ValueError,r'Unresolved C\+\+ imports'):
+   check_cpp_interfaces({'runtime':({MISSING_SYMBOL},set()),'consumer':(set(),{'_ZNSt6__ndk1_missing'})},'runtime')
+ def test_truncated_elf_fails(self):
+  sys.path.insert(0,str(TOOLS))
+  from elf_runtime import elf_interface
+  with self.assertRaises(ValueError):elf_interface(b'\x7fELF')
 
 if __name__=='__main__':unittest.main()

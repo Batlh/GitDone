@@ -153,7 +153,8 @@ if [[ "$integrated" == 1 ]]; then
         -Wl,-z,max-page-size=16384 -Wl,-z,common-page-size=16384 \
         "$work/native/bridge.c" -o "$work/libgitdonebridge.so"
     sha256sum "$work/libgitdonebridge.so" >> "$out/toolchain-versions.txt"
-    python "$app_tools/configure.py" --repo "$repo" --java "$work/native/java" --bridge "$work/libgitdonebridge.so"
+    python "$app_tools/cxx_runtime.py" --work "$work/cxx-runtime" --payload "$work/app" --report "$out/apk-cxx-runtime.json"
+    python "$app_tools/configure.py" --cxx-runtime "$work/cxx-runtime/libc++_shared.so" --repo "$repo" --java "$work/native/java" --bridge "$work/libgitdonebridge.so"
 fi
 python -m buildozer android debug
 cp pysidedeploy.spec "$out/pysidedeploy.spec"
