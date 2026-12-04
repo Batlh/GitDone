@@ -7,6 +7,11 @@ from learning_studio.languages import Command, Languages, PythonLanguage
 from learning_studio.storage import Progress
 
 class CoreTests(unittest.TestCase):
+    def test_third_party_notices_are_strict_utf8(self):
+        notices = Path(__file__).resolve().with_name('THIRD_PARTY_NOTICES.md')
+        text = notices.read_bytes().decode('utf-8', errors='strict')
+        self.assertNotIn('\ufffd', text)
+
     def test_existing_progress_and_separate_exercises(self):
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / 'progress.sqlite'

@@ -14,11 +14,11 @@ Der optionale Rezept-Patch f√ºr CPython 3.14.10 bezieht sich auf python-for-andr
 
 Die Qt-Wheels 6.12.1 deklarieren LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only, enthalten aber lediglich den kommerziellen Hinweistext. packaging/qt erg√§nzt daher die Lizenztexte des offiziellen, auf Version und Commit festgelegten Qt-for-Python-Quellstands. Das Quellmanifest enth√§lt Herkunft und SHA-256 jedes Textes; der Windows-Build pr√ºft diese Hashes und liefert Texte sowie Quellverweise mit.
 
-Der Android-Core-Build verwendet Rust 1.100.1 und Maturin 1.16.0 f¸r rpds-py 2026.9.1. Die durch Cargo.lock festgelegten Crate-Lizenzdateien und die Texte des verwendeten Rust-Toolchains werden im Zielpaket unter gitdone_dependency_licenses mit Quellen-/Hashmanifesten mitgef¸hrt. Die Wheel-Lizenzdateien bleiben ebenfalls erhalten. Der zus‰tzliche Qt-Service-Loader-Patch bezieht sich auf den bereits genannten MIT-lizenzierten python-for-android-Quellstand.
+Der Android-Core-Build verwendet Rust 1.100.1 und Maturin 1.16.0 f√ºr rpds-py 2026.9.1. Die durch Cargo.lock festgelegten Crate-Lizenzdateien und die Texte des verwendeten Rust-Toolchains werden im Zielpaket unter gitdone_dependency_licenses mit Quellen-/Hashmanifesten mitgef√ºhrt. Die Wheel-Lizenzdateien bleiben ebenfalls erhalten. Der zus√§tzliche Qt-Service-Loader-Patch bezieht sich auf den bereits genannten MIT-lizenzierten python-for-android-Quellstand.
 
 ## Buildozer 1.6.0 startup helper
 
-Der Build f¸gt sitecustomize.py aus Buildozer 1.6.0 hinzu. Gepr¸fter SHA-256 ist 1b807ba58df0b2ad79557e4ef08da39575d1e9db92fed0970060ea3c51b8ae3a. Herkunft ist das offizielle PyPI-Quellpaket https://pypi.org/project/buildozer/1.6.0/ mit SHA-256 ad33ae18c3476ae131743f9b5df124936e64c199722e54a15838c952b9115381. Der mitgelieferte Lizenztext folgt.
+Der Build f√ºgt sitecustomize.py aus Buildozer 1.6.0 hinzu. Gepr√ºfter SHA-256 ist 1b807ba58df0b2ad79557e4ef08da39575d1e9db92fed0970060ea3c51b8ae3a. Herkunft ist das offizielle PyPI-Quellpaket https://pypi.org/project/buildozer/1.6.0/ mit SHA-256 ad33ae18c3476ae131743f9b5df124936e64c199722e54a15838c952b9115381. Der mitgelieferte Lizenztext folgt.
 
 Copyright (c) 2010-2017 Kivy Team and other contributors
 
@@ -40,7 +40,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
-Der Android-QA-Build liefert eine zur verˆffentlichten Shiboken-Bibliothek passende gemeinsame C++-Laufzeit aus dem offiziellen Android NDK 30.0.16248370. Die vollst‰ndige NDK-NOTICE-Datei, Quellversion und Download-/Dateihashes werden im privaten App-Payload unter licenses/ndk-runtime-* mitgef¸hrt. Die NOTICE ist konservativ vollst‰ndig; sie behauptet nicht, dass alle NDK-Komponenten Bestandteil der App sind.
+Der Android-QA-Build liefert eine zur ver√∂ffentlichten Shiboken-Bibliothek passende gemeinsame C++-Laufzeit aus dem offiziellen Android NDK 30.0.16248370. Die vollst√§ndige NDK-NOTICE-Datei, Quellversion und Download-/Dateihashes werden im privaten App-Payload unter licenses/ndk-runtime-* mitgef√ºhrt. Die NOTICE ist konservativ vollst√§ndig; sie behauptet nicht, dass alle NDK-Komponenten Bestandteil der App sind.
 
 
 ## Linux portable runtime
