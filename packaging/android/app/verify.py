@@ -13,6 +13,7 @@ from cxx_runtime import RUNTIME_SHA256
 
 p=argparse.ArgumentParser()
 for key in ('apk','out','app','bridge','dexdump','readelf'):p.add_argument('--'+key,type=Path,required=True)
+p.add_argument('--slim-plan',type=Path)
 a=p.parse_args();out=a.out
 sha=lambda data:hashlib.sha256(data).hexdigest()
 payload=json.loads((out/'apk-payload-manifest.json').read_text())
@@ -34,6 +35,13 @@ assert 'io.github.batlh.gitdone.LearnerService' in services[0] and ':gitdone_wor
 assert re.search(r'android:exported.*0x0$',services[0],re.M)
 assert re.search(r'android:stopWithTask.*0xffffffff$',services[0],re.M)
 with zipfile.ZipFile(a.apk) as archive:
+ from apk_size import measure
+ (out/'apk-size-review.json').write_text(json.dumps(measure(archive,a.apk),indent=2)+'\n')
+ if a.slim_plan:
+  from slim_qt import verify_subset
+  subset=json.loads(a.slim_plan.read_text())
+  assert subset['candidate']=='widgets-module-subset-v1' and not subset['deduplication']
+  assert verify_subset(archive,subset)==len(subset['retained_members'])
  cpp_name='lib/arm64-v8a/libc++_shared.so'
  assert sha(archive.read(cpp_name))==RUNTIME_SHA256==cxx['runtime_sha256']
  interfaces={}

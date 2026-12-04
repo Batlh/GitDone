@@ -9,6 +9,9 @@ if [[ -v GITDONE_TARGET_PYTHON ]]; then
     target_python="$GITDONE_TARGET_PYTHON"
 fi
 integrated="${GITDONE_INTEGRATED_APP:-0}"
+slim="${GITDONE_SLIM_QT:-0}"
+if [[ "$slim" != 0 && "$slim" != 1 ]]; then echo "Invalid slim candidate flag" >&2; exit 1; fi
+if [[ "$slim" == 1 && "$integrated" != 1 ]]; then echo "Slim requires integrated QA" >&2; exit 1; fi
 if [[ "$integrated" == 1 ]]; then target_python=3.14.10; fi
 case "$target_python" in
     3.14.2) apk_name=GitDone-Android-Spike-arm64-v8a-debug.apk ;;
@@ -21,6 +24,7 @@ case "$target_python" in
     *) echo "Unsupported qualification target: $target_python" >&2; exit 1 ;;
 esac
 if [[ "$integrated" == 1 ]]; then apk_name=GitDone-Integrated-QA-arm64-v8a-debug.apk; fi
+if [[ "$slim" == 1 ]]; then apk_name=GitDone-Slim-QA-arm64-v8a-debug.apk; fi
 repo="$(realpath "$src/../../..")"
 app_tools="$repo/packaging/android/app"
 work="$(mktemp -d)"
@@ -155,6 +159,11 @@ if [[ "$integrated" == 1 ]]; then
     sha256sum "$work/libgitdonebridge.so" >> "$out/toolchain-versions.txt"
     python "$app_tools/cxx_runtime.py" --work "$work/cxx-runtime" --payload "$work/app" --report "$out/apk-cxx-runtime.json"
     python "$app_tools/configure.py" --cxx-runtime "$work/cxx-runtime/libc++_shared.so" --repo "$repo" --java "$work/native/java" --bridge "$work/libgitdonebridge.so"
+    if [[ "$slim" == 1 ]]; then
+        python "$app_tools/slim_qt.py" --recipes "$(python -c 'import configparser; c=configparser.RawConfigParser(); c.read("buildozer.spec"); print(c["app"]["p4a.local_recipes"])')" \
+            --pyside "$work/wheels/$pyside" --shiboken "$work/wheels/$shiboken" \
+            --app "$work/app" --spec buildozer.spec --report "$out/apk-slim-qt-plan.json"
+    fi
 fi
 python -m buildozer android debug
 cp pysidedeploy.spec "$out/pysidedeploy.spec"
@@ -168,7 +177,9 @@ tools="$sdk/build-tools/37.0.0"
 "$tools/aapt" dump badging "$apk" > "$out/apk-badging.txt"
 "$tools/aapt" dump permissions "$apk" > "$out/apk-permissions.txt"
 "$tools/aapt" dump xmltree "$apk" AndroidManifest.xml > "$out/apk-manifest.xmltree.txt"
-if [[ "$integrated" == 1 ]]; then
+if [[ "$slim" == 1 ]]; then
+    grep -q "package: name='io.github.batlh.gitdoneslimqa'" "$out/apk-badging.txt"
+elif [[ "$integrated" == 1 ]]; then
     grep -q "package: name='io.github.batlh.gitdoneintegrationqa'" "$out/apk-badging.txt"
 else
     grep -q "package: name='org.gitdonespike.gitdonespike'" "$out/apk-badging.txt"
@@ -207,7 +218,9 @@ if grep -qi 'uses-permission' "$out/apk-permissions.txt"; then
 fi
 grep -q 'Verified using v2 scheme (APK Signature Scheme v2): true' "$out/apk-signature.txt"
 if [[ "$integrated" == 1 ]]; then
-    python "$app_tools/verify.py" --apk "$apk" --out "$out" --app "$work/app" \
+    slim_verify=()
+    if [[ "$slim" == 1 ]]; then slim_verify=(--slim-plan "$out/apk-slim-qt-plan.json"); fi
+    python "$app_tools/verify.py" "${slim_verify[@]}" --apk "$apk" --out "$out" --app "$work/app" \
         --bridge "$work/libgitdonebridge.so" --dexdump "$tools/dexdump" \
         --readelf "$ndk/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-readelf"
 else

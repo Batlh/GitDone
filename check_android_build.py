@@ -68,4 +68,49 @@ class RuntimeTests(unittest.TestCase):
   from elf_runtime import elf_interface
   with self.assertRaises(ValueError):elf_interface(b'\x7fELF')
 
+class SlimTests(unittest.TestCase):
+ def setUp(self):
+  sys.path.insert(0,str(TOOLS))
+ def test_transitive_closure_handles_cycle_and_platform_dependencies(self):
+  from slim_qt import dependency_closure
+  providers={'ui':'ui','base':'base','unused':'unused'}
+  deps={'ui':['base','libc.so'],'base':['ui'],'unused':[]}
+  self.assertEqual(dependency_closure(['ui'],providers,deps,{'libc.so'}),{'ui','base'})
+ def test_missing_native_provider_is_rejected(self):
+  from slim_qt import dependency_closure
+  with self.assertRaisesRegex(ValueError,'Unresolved native dependency'):
+   dependency_closure(['ui'],{'ui':'ui'},{'ui':['missing']},set())
+ def test_new_app_module_requires_allowlist_review(self):
+  from slim_qt import check_app_imports
+  with tempfile.TemporaryDirectory() as temp:
+   root=Path(temp)
+   (root/'app.py').write_text('from PySide6.QtCore import Qt\nfrom PySide6.QtGui import QIcon\nfrom PySide6.QtWidgets import QWidget\n')
+   self.assertEqual(check_app_imports(root),['Core','Gui','Widgets'])
+   (root/'extra.py').write_text('from PySide6 import QtMultimedia\n')
+   with self.assertRaisesRegex(ValueError,'allowlist'):check_app_imports(root)
+ def test_pruning_preserves_licenses_and_rejects_modified_members(self):
+  from slim_qt import prune_installed,sha
+  with tempfile.TemporaryDirectory() as temp:
+   root=Path(temp);site=root/'site';native=root/'native';site.mkdir();native.mkdir()
+   (site/'LICENSE').write_bytes(b'license');(site/'unused.so').write_bytes(b'old')
+   plan={'retained_members':{'LICENSE':{'sha256':sha(b'license')}},'removed_members':{'unused.so':{'sha256':sha(b'old')}},'native_closure':{}}
+   (site/'unused.so').write_bytes(b'changed')
+   with self.assertRaisesRegex(ValueError,'changed'):prune_installed(plan,site,native)
+   self.assertTrue((site/'unused.so').exists())
+   (site/'unused.so').write_bytes(b'old');prune_installed(plan,site,native)
+   self.assertEqual((site/'LICENSE').read_bytes(),b'license');self.assertFalse((site/'unused.so').exists())
+ def test_elf_dependency_parser_rejects_truncated_file(self):
+  from slim_qt import needed
+  with self.assertRaises(ValueError):needed(b'\x7fELF')
+ def test_final_bundle_cannot_silently_drop_retained_members(self):
+  import io,tarfile
+  from slim_qt import verify_subset,sha
+  with tempfile.TemporaryDirectory() as temp:
+   path=Path(temp)/'app.apk';stream=io.BytesIO()
+   with tarfile.open(fileobj=stream,mode='w:gz'):pass
+   with zipfile.ZipFile(path,'w') as archive:archive.writestr('lib/arm64-v8a/libpybundle.so',stream.getvalue())
+   plan={'retained_members':{'PySide6/__init__.py':{'sha256':sha(b'original')}},'removed_members':{},'native_closure':{}}
+   with zipfile.ZipFile(path) as archive:
+    with self.assertRaisesRegex(ValueError,'incomplete'):verify_subset(archive,plan)
+
 if __name__=='__main__':unittest.main()
