@@ -92,7 +92,10 @@ def licenses(bundle, qt_source_supplements=()):
                 raise ValueError("Unqualified Qt source-license supplement")
             target = bundle / "licenses" / name
             target.mkdir(parents=True, exist_ok=True)
-            (target / "WHEEL-METADATA.txt").write_text(str(dist.metadata), encoding="utf-8")
+            metadata_text = dist.read_text("METADATA")
+            if not metadata_text:
+                raise ValueError("Missing original wheel METADATA")
+            (target / "WHEEL-METADATA.txt").write_text(metadata_text, encoding="utf-8")
             (target / "SOURCE-LICENSES.json").write_text(json.dumps({
                 "component": name, "version": dist.version,
                 "source_component": manifest["component"], "source_commit": manifest["commit"],
