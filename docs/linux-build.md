@@ -30,3 +30,7 @@ xvfb-run -a python packaging/linux/build.py --output ./linux-artifacts
 ```
 
 Die fuer Netzwerk-Namespace und anschliessenden Benutzerwechsel erforderlichen unshare-Rechte stellt der GitHub-Runner ueber sudo bereit. Eine unabhaengige Nachpruefung des tatsaechlichen Archivs auf weiteren Distributionen folgt separat.
+
+## Qt-Linux-Wheel-Lizenzdateien
+
+Die offiziellen Linux-Wheels6.12.1 fuer PySide6-Essentials und Shiboken6 enthalten keine Lizenztext-Dateien. Der Build akzeptiert dafuer ausschliesslich diese ausdruecklich qualifizierten Komponenten/Versionen mit den bereits gehashten vollstaendigen Lizenztexten aus dem passenden Qt-for-Python-Quellstand. Wheel-METADATA und ein komponentenspezifisches SOURCE-LICENSES.json dokumentieren die Zuordnung, Quelle und Text-Hashes. Fehlende Lizenznachweise anderer Distributionen oder unbekannter Qt-Versionen bleiben ein harter Buildfehler. Die bestehende Windows-Policy wird ohne ausdrueckliche Linux-Option nicht veraendert.

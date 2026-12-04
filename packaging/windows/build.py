@@ -42,7 +42,7 @@ def pack(bundle, archive):
             raise ValueError("Invalid portable ZIP CRC")
 
 
-def licenses(bundle):
+def licenses(bundle, qt_source_supplements=()):
     for name in ("LICENSE", "NOTICE", "THIRD_PARTY_NOTICES.md"):
         shutil.copy2(ROOT / name, bundle / name)
     qt_source = ROOT / "packaging/qt"
@@ -83,6 +83,24 @@ def licenses(bundle):
                 target.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copy2(source, target)
                 count += 1
+        if not count and name in qt_source_supplements:
+            # Official Linux 6.12.1 wheels contain no license-text files. Accept
+            # only this explicitly qualified component/version and the complete
+            # source-license set whose hashes were validated above. Windows keeps
+            # its original strict wheel-file policy by default.
+            if name not in {"PySide6-Essentials", "shiboken6"} or dist.version != "6.12.1" or manifest["version"] != "6.12.1":
+                raise ValueError("Unqualified Qt source-license supplement")
+            target = bundle / "licenses" / name
+            target.mkdir(parents=True, exist_ok=True)
+            (target / "WHEEL-METADATA.txt").write_text(str(dist.metadata), encoding="utf-8")
+            (target / "SOURCE-LICENSES.json").write_text(json.dumps({
+                "component": name, "version": dist.version,
+                "source_component": manifest["component"], "source_commit": manifest["commit"],
+                "license_directory": "../Qt-for-Python-source/LICENSES",
+                "license_files": manifest["files"],
+                "reason": "Official Linux wheel contains no license-text files; exact source texts are bundled and verified"
+            }, indent=2) + "\n", encoding="utf-8")
+            count = len(manifest["files"])
         if not count:
             raise ValueError(f"Missing bundled licenses for {name}")
     return versions

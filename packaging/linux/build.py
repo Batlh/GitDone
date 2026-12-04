@@ -109,7 +109,7 @@ def main():
         spec = importlib.util.spec_from_file_location('desktop_license_collector', ROOT/'packaging/windows/build.py')
         shared = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(shared)
-        versions = shared.licenses(bundle)
+        versions = shared.licenses(bundle, qt_source_supplements=("PySide6-Essentials", "shiboken6"))
         toc = ast.literal_eval((work/'build/gitdone/Analysis-00.toc').read_text())
         native_sources.update(Path(source) for source in toc_sources(toc) if source.startswith(('/usr/lib/','/lib/')))
         packages = system_licenses(native_sources, bundle)
