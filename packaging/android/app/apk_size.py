@@ -16,6 +16,13 @@ def measure(archive, apk):
               'native_zip_compressed_bytes': sum(m.compress_size for m in native),
               'python_bundle_zip_compressed_bytes': archive.getinfo('lib/arm64-v8a/libpybundle.so').compress_size,
               'nested': nested, 'device_storage_accounting': 'UNVERIFIED'}
-    result['modeled_installed_payload_bytes'] = result['apk_bytes'] + result['native_file_bytes'] + sum(x['regular_file_bytes'] for x in nested.values())
+    # extractNativeLibs=true extracts libpybundle.so as well. Despite its .so
+    # suffix it is a compressed Python archive, which remains alongside the
+    # unpacked Python files. Count both real storage copies.
+    result['extracted_python_bundle_archive_bytes'] = archive.getinfo('lib/arm64-v8a/libpybundle.so').file_size
+    result['modeled_installed_app_bytes'] = result['apk_bytes'] + result['native_file_bytes'] + result['extracted_python_bundle_archive_bytes']
+    result['modeled_installed_data_bytes'] = sum(x['regular_file_bytes'] for x in nested.values())
+    result['modeled_installed_payload_bytes'] = result['modeled_installed_app_bytes'] + result['modeled_installed_data_bytes']
+    result['model_assumption'] = 'extractNativeLibs=true; compressed Python bundle remains extracted beside unpacked files'
     result['model_excludes'] = ['filesystem allocation', 'ART/dex optimization', 'caches', 'additional runtime copies']
     return result

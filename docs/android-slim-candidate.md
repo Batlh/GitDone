@@ -16,7 +16,7 @@ This first candidate intentionally preserves the original two-location native la
 
 ## Size and device qualification
 
-apk-size-review.json records actual APK bytes, native compressed/uncompressed bytes and nested Python/private archive regular-file sizes. Its installed-content sum excludes filesystem allocation, ART/dex optimization, caches and additional runtime copies. It is not Android Settings storage accounting. Compare only like-for-like metrics; device screenshots and raw measurements remain private.
+apk-size-review.json records actual APK bytes, native compressed/uncompressed bytes and nested Python/private archive regular-file sizes. Its installed-content sum counts the APK, extracted native files, the extracted compressed libpybundle.so archive and its unpacked regular files separately. The manifest requires extractNativeLibs=true. The sum excludes filesystem allocation, ART/dex optimization, caches and additional runtime copies. It is not Android Settings storage accounting. Compare only like-for-like metrics; device screenshots and raw measurements remain private.
 
 Local real-wheel validation confirms an approximately192-MB reduction in installed PySide wheel contents before any native deduplication. This does not establish final APK savings or a working device result. A fresh CI APK must pass independent checksum/payload checks, then cold start, actual offline course/example grading, stop, timeout, restart, native keyboard/UTF-8, icons/themes/fonts, course/assessment navigation and progress persistence. Background/close lifecycle and16-KiB hardware remain separate gates. Do not mark the candidate device-qualified from host/static tests.
 

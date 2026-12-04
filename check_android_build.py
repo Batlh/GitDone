@@ -102,6 +102,22 @@ class SlimTests(unittest.TestCase):
  def test_elf_dependency_parser_rejects_truncated_file(self):
   from slim_qt import needed
   with self.assertRaises(ValueError):needed(b'\x7fELF')
+ def test_size_model_counts_extracted_archive_and_unpacked_contents(self):
+  import io,tarfile
+  from apk_size import measure
+  with tempfile.TemporaryDirectory() as temp:
+   path=Path(temp)/'app.apk';stream=io.BytesIO()
+   with tarfile.open(fileobj=stream,mode='w:gz') as tar:
+    info=tarfile.TarInfo('file.py');info.size=3;tar.addfile(info,io.BytesIO(b'abc'))
+   bundle=stream.getvalue()
+   with zipfile.ZipFile(path,'w') as archive:
+    archive.writestr('lib/arm64-v8a/libpybundle.so',bundle)
+    archive.writestr('assets/private.tar',bundle)
+    archive.writestr('lib/arm64-v8a/libexample.so',b'1234')
+   with zipfile.ZipFile(path) as archive:report=measure(archive,path)
+   self.assertEqual(report['modeled_installed_app_bytes'],path.stat().st_size+4+len(bundle))
+   self.assertEqual(report['modeled_installed_data_bytes'],6)
+   self.assertEqual(report['modeled_installed_payload_bytes'],path.stat().st_size+4+len(bundle)+6)
  def test_final_bundle_cannot_silently_drop_retained_members(self):
   import io,tarfile
   from slim_qt import verify_subset,sha
