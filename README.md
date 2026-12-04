@@ -10,7 +10,7 @@ Der Desktop enthält einen allgemeinen Python-Anfängerkurs mit zwölf Modulen, 
 
 Die Oberfläche bietet Hell-/Dunkelmodus, skalierbare Schrift, Syntaxfarben, Zeilennummern und eine kompakte Ansicht für schmale Fenster.
 
-Die CI erzeugt eine portable Windows-Testausgabe. Der Android-Qt-Spike wird separat gebaut; die vollständige Android-Lernoberfläche ist in Entwicklung.
+Die CI erzeugt portable Windows- und Linux-Testausgaben sowie getrennte Android-QA-Builds. Die Android-Slim-Ausgabe wurde auf einem Note 20 unter Android 13 geprüft; sie bleibt eine Testversion.
 
 ## Starten
 
@@ -31,6 +31,11 @@ Im erfolgreichen [Tests-Workflow](https://github.com/Batlh/GitDone/actions/workf
 Entpacke gitdone-windows-x64-portable.zip vollständig und starte gitdone/gitdone.exe. Python und Kurse sind enthalten.
 Der Ordner _internal gehört zur Anwendung. Die Testausgabe hat keine Windows-Codesignatur.
 Build und Prüfung sind in [docs/windows-build.md](docs/windows-build.md) beschrieben.
+
+## Portable Linux-Testausgabe
+
+Das Artefakt GitDone-Linux-x86_64-portable im Tests-Workflow enthält das Anwendungspaket und SHA256SUMS.txt. Entpacke gitdone-linux-x86_64-portable.tar.gz vollständig und starte gitdone/gitdone. Python und Kurse sind enthalten.
+Die erste Paketplattform ist Ubuntu 24.04 x86_64 mit glibc 2.39; andere Distributionen benötigen eine eigene Prüfung. Build- und Offline-Prüfung beschreibt [docs/linux-build.md](docs/linux-build.md).
 
 ## Entwicklung
 

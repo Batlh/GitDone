@@ -70,3 +70,30 @@ jobs:
             ${{ runner.temp }}/gitdone-portable/gitdone-windows-x64-portable.zip
             ${{ runner.temp }}/gitdone-portable/SHA256SUMS.txt
           if-no-files-found: error
+
+  portable-linux:
+    needs: desktop
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.14.10'
+      - name: Native build and X11 dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential pkg-config patchelf libssl-dev zlib1g-dev libbz2-dev liblzma-dev libffi-dev libsqlite3-dev libreadline-dev libncurses-dev libgdbm-dev libgdbm-compat-dev uuid-dev libexpat1-dev libzstd-dev xvfb xauth libegl1 libopengl0 libxkbcommon0 libxkbcommon-x11-0 libxcb-cursor0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-randr0 libxcb-render-util0 libxcb-shape0 libxcb-xfixes0 libxcb-xinerama0 libxcb-xkb1 libdbus-1-3 libfontconfig1 libx11-xcb1
+          python -m pip install -r requirements.txt -r packaging/linux/requirements-build.txt
+      - name: Build, relocate and test offline graphical entry
+        run: xvfb-run -a python packaging/linux/build.py --output "$RUNNER_TEMP/gitdone-linux-portable"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: GitDone-Linux-x86_64-portable
+          path: |
+            ${{ runner.temp }}/gitdone-linux-portable/gitdone-linux-x86_64-portable.tar.gz
+            ${{ runner.temp }}/gitdone-linux-portable/SHA256SUMS.txt
+            ${{ runner.temp }}/gitdone-linux-portable/linux-build-review.json
+          if-no-files-found: error

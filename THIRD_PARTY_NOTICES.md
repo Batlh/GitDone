@@ -41,3 +41,8 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 Der Android-QA-Build liefert eine zur veröffentlichten Shiboken-Bibliothek passende gemeinsame C++-Laufzeit aus dem offiziellen Android NDK 30.0.16248370. Die vollständige NDK-NOTICE-Datei, Quellversion und Download-/Dateihashes werden im privaten App-Payload unter licenses/ndk-runtime-* mitgeführt. Die NOTICE ist konservativ vollständig; sie behauptet nicht, dass alle NDK-Komponenten Bestandteil der App sind.
+
+
+## Linux portable runtime
+
+The Linux x86_64 QA package builds its learner CPython 3.14.10 runtime from the official Python.org source archive, SHA-256 9e4996c19ae5a3df31f10c37723661f71d3455d73bd005f79df7098e5cc13192. Source license/copyright notices are retained under licenses/CPython-source and the PSF license is also included in the runtime folder. PySide/Qt and Python distribution notices use the same verified collector as the Windows package. Bundled Linux system-library copyright texts, package versions, original source-file hashes and the referenced common license texts are included under licenses/system and build-info.json. GNU libc and the system loader remain target-system prerequisites. The core application remains Apache-2.0; dependencies retain their respective licenses.

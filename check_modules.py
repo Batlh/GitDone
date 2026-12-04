@@ -240,9 +240,26 @@ class ModuleTests(unittest.TestCase):
             runtime.parent.mkdir()
             runtime.touch()
             self.assertTrue(module.capability("windows").available)
-            self.assertEqual(module.runtime_executable(), runtime)
+            self.assertEqual(module.runtime_executable("windows"), runtime)
             self.assertFalse(module.capability("android").available)
 
+    def test_frozen_linux_runtime_requires_bundled_executable(self):
+        module = PythonLanguage()
+        with patch.object(sys, "frozen", True, create=True), patch.object(sys, "_MEIPASS", str(self.path), create=True), patch('learning_studio.adapters.python.current_platform',return_value='linux'):
+            self.assertFalse(module.capability("linux").available)
+            runtime=self.path/'runtime/bin/python3.14';runtime.parent.mkdir(parents=True);runtime.touch();runtime.chmod(0o755)
+            self.assertTrue(module.capability("linux").available)
+            self.assertEqual(module.runtime_executable(),runtime)
+            self.assertFalse(module.capability("macos").available)
+            if os.name != 'nt':
+                runtime.chmod(0o644)
+                self.assertFalse(module.capability("linux").available)
+    @unittest.skipIf(os.name == 'nt', 'Native Linux symlink boundary check')
+    def test_frozen_linux_runtime_cannot_escape_bundle(self):
+        module=PythonLanguage();runtime=self.path/'runtime/bin/python3.14';runtime.parent.mkdir(parents=True)
+        runtime.symlink_to(sys.executable)
+        with patch.object(sys,"frozen",True,create=True),patch.object(sys,"_MEIPASS",str(self.path),create=True):
+            self.assertFalse(module.capability("linux").available)
     def test_manifest_owner_must_match_language(self):
         data = json.loads((self.path / "course.json").read_text())
         data["language"] = "python"

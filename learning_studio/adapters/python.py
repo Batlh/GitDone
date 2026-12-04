@@ -3,6 +3,7 @@ import ast
 import io
 import json
 import keyword
+import os
 from pathlib import Path
 import sys
 import tokenize
@@ -114,23 +115,35 @@ class PythonLanguage:
         if any(not course.path.resolve().is_relative_to(root) for course in self.courses):
             raise ValueError("Gebündelter Kurs liegt außerhalb des Anwendungspakets")
 
-    def runtime_executable(self):
+    def runtime_executable(self, platform=None):
         if not getattr(sys, "frozen", False):
             return Path(sys.executable)
         base = getattr(sys, "_MEIPASS", None)
         if base is None or not Path(base).is_absolute():
             return None
-        executable = Path(base) / "runtime" / "python.exe"
-        return executable if executable.is_file() else None
+        platform = platform or current_platform()
+        relative = {"windows": Path("runtime/python.exe"),
+                    "linux": Path("runtime/bin/python3.14")}.get(platform)
+        if relative is None:
+            return None
+        executable = Path(base) / relative
+        try:
+            if not executable.resolve().is_relative_to(Path(base).resolve()):
+                return None
+            if not executable.is_file() or (platform == "linux" and not os.access(executable, os.X_OK)):
+                return None
+        except (OSError, RuntimeError):
+            return None
+        return executable
 
     def capability(self, platform):
         if platform == "android":
             from ..android_native import availability
             available, reason = availability()
             return Capability(available, reason)
-        if getattr(sys, "frozen", False) and platform != "windows":
+        if getattr(sys, "frozen", False) and platform not in {"windows", "linux"}:
             return Capability(False, "Für dieses Anwendungspaket ist keine passende Sprachlaufzeit gebündelt.")
-        if getattr(sys, "frozen", False) and self.runtime_executable() is None:
+        if getattr(sys, "frozen", False) and self.runtime_executable(platform) is None:
             return Capability(False, "Die mitgelieferte Sprachlaufzeit ist in diesem Paket noch nicht verfügbar.")
         if platform in {"windows", "linux", "macos"}:
             return Capability(True)
