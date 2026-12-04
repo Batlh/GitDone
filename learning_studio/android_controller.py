@@ -42,6 +42,7 @@ class AndroidWorker(QObject):
         self.output_cap, self.output_used = output_cap, 0
         self.offsets = {"stdout.bin": 0, "stderr.bin": 0}
         self.reason = ""
+        self.completion = None
         self.deadline = monotonic() + timeout_ms / 1000
         self.stop_deadline = None
         self.reap_deadline = None
@@ -83,15 +84,19 @@ class AndroidWorker(QObject):
             if len(data) > room:
                 self.stop("output_limit")
 
-    def terminal(self):
+    def terminal(self, pending=False):
         path = self.directory / "status.json"
-        if not path.exists() or path.stat().st_size > 4096:
+        if not path.exists():
+            return None if pending else (1, "error")
+        if path.stat().st_size > 4096:
             return 1, "error"
         status = json.loads(path.read_text(encoding="utf-8"))
         if status.get("run_id") != self.directory.name:
             return 1, "error"
         state = status.get("state")
         code = status.get("exit_code")
+        if pending and state == "running":
+            return None
         if type(code) is not int or state not in {"ok", "error", "output_limit"}:
             return 1, "error"
         if state == "output_limit":
@@ -118,8 +123,14 @@ class AndroidWorker(QObject):
                     code, reason = self.terminal()
                 except (OSError, ValueError):
                     code, reason = 1, "error"
-                if self.reason:
+                if self.reason == "completed":
+                    if (code, reason) != self.completion:
+                        code, reason = 1, "error"
+                elif self.reason:
                     code, reason = 1, self.reason
+                else:
+                    # Even a terminal file is not proof of an authorized exit.
+                    code, reason = 1, "error"
                 self.complete(code, reason, clean=True)
                 return
             if (self.directory / "output.limit").exists():
@@ -128,6 +139,11 @@ class AndroidWorker(QObject):
                 self.stop("start_failed")
             if now >= self.deadline:
                 self.stop("timeout")
+            if state == 2 and not self.reason:
+                terminal = self.terminal(pending=True)
+                if terminal is not None:
+                    self.completion = terminal
+                    self.stop("completed")
             if self.stop_deadline is not None and now >= self.stop_deadline:
                 self.complete(-1, "unavailable", clean=False)
         except (OSError, ValueError, RuntimeError):

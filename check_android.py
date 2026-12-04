@@ -29,7 +29,7 @@ class HostBridge:
     def start(self, directory):
         assert self.process is None
         self.starts += 1
-        code = "import sys,runpy; sys.path.insert(0,sys.argv[1]); sys.argv=[sys.argv[1]+'/service_entry.py',sys.argv[2]]; runpy.run_path(sys.argv[0],run_name='__main__')"
+        code = "import sys,runpy,threading; sys.path.insert(0,sys.argv[1]); sys.argv=[sys.argv[1]+'/service_entry.py',sys.argv[2]]; entry=runpy.run_path(sys.argv[0],run_name='gitdone_host_controller_double'); entry['main'](); threading.Event().wait()"
         self.process = subprocess.Popen([sys.executable, "-X", "utf8", "-c", code,
             str(ROOT / "android-worker"), str(directory)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         return 0
@@ -146,6 +146,29 @@ class ControllerTests(unittest.TestCase):
         (self.worker.directory/'status.json').write_text(json.dumps({'run_id':'stale','state':'ok','exit_code':0}))
         bridge.pending=False; self.worker.poll()
         self.assertEqual(self.results,[(1,"error")])
+    def test_completion_requires_owned_termination_then_death_and_release(self):
+        bridge=self.manual()
+        (self.worker.directory/'status.json').write_text(json.dumps({'run_id':self.worker.directory.name,'state':'ok','exit_code':0}))
+        self.worker.poll()
+        self.assertEqual(self.worker.reason,'completed')
+        self.assertTrue(self.worker.busy)
+        self.assertFalse(self.results)
+        bridge.value=3;bridge.pending=True;self.worker.poll()
+        self.assertFalse(self.results)
+        bridge.pending=False;self.worker.poll()
+        self.assertEqual(self.results,[(0,'ok')])
+    def test_unexpected_death_with_committed_result_is_still_failure(self):
+        bridge=self.manual()
+        (self.worker.directory/'status.json').write_text(json.dumps({'run_id':self.worker.directory.name,'state':'ok','exit_code':0}))
+        bridge.value=3;self.worker.poll()
+        self.assertEqual(self.results,[(1,'error')])
+    def test_changed_terminal_result_after_completion_request_is_rejected(self):
+        bridge=self.manual();path=self.worker.directory/'status.json'
+        path.write_text(json.dumps({'run_id':self.worker.directory.name,'state':'ok','exit_code':0}))
+        self.worker.poll()
+        path.write_text(json.dumps({'run_id':self.worker.directory.name,'state':'error','exit_code':1}))
+        bridge.value=3;self.worker.poll()
+        self.assertEqual(self.results,[(1,'error')])
     def test_shared_gui_service_plan_runs_multiple_cases(self):
         course=load_curriculum()
         exercise=course.exercise(course.modules[0]['exercises'][0])

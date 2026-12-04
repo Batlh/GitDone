@@ -20,3 +20,11 @@ The app controller creates a fresh directory `<ANDROID_PRIVATE>/gitdone-worker/<
 The host subprocess receives a fresh temporary working directory and only the Windows system variables required to launch Python. Python text streams explicitly use UTF-8 and LF on all hosts. Stream byte limits still apply before decoding.
 The host prototype controls its direct worker only. Descendant-process termination and inherited-pipe cleanup are unverified. It is not connected to the learning application's runner.
 Android lifecycle control, JNI and authoritative process-death acknowledgement remain unverified.
+
+## Android completion acknowledgement
+
+The Android service entry does not raise SystemExit or return into the p4a JNI bootstrap after a terminal result. CPython Py_Exit would call libc exit/atexit in a Java-created thread; a real Android13 trace showed ART mutex destruction/JIT-thread crashes after otherwise correct output.
+
+After closing its streams and atomically writing terminal status, the dedicated Android worker waits. The GUI controller validates the run ID and terminal result while Binder still reports RUNNING, records the expected completion and requests termination through the existing verified Binder endpoint. It waits for death and unbind/release, rechecks the same terminal result, drains output and only then permits restart. Unexpected death is an error even if an apparently successful terminal file already exists. Stop/Timeout/OutputLimit retain precedence and confirmed process-death requirements.
+
+The entry checks its app-private context and exact packageName+:gitdone_worker process name before any Android-only lifecycle action. Host CLI tests retain ordinary process exit; the controller host double explicitly waits after executing the real service logic. An abnormal Android entry exception uses immediate process exit after the dedicated-process guard, bypassing Java VM finalizers; the controller reports unexpected death as an error. This is a lifecycle boundary, not a sandbox against malicious learner code.
