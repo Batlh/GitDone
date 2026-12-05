@@ -137,7 +137,12 @@ def main():
         runtime = final/'_internal/runtime/bin/python3.14'
         probe = "import sys,pathlib,importlib,importlib.util,socket,os; root=pathlib.Path(sys.executable).resolve().parents[1]; assert sys.version_info[:3]==(3,14,10); assert pathlib.Path(sys.prefix).resolve()==root; assert all(pathlib.Path(p).resolve().is_relative_to(root) for p in sys.path); modules=[importlib.import_module(n) for n in ('ssl','sqlite3','ctypes','bz2','lzma','zlib','decimal','compression.zstd','readline','curses')]; assert all(pathlib.Path(m.__file__).resolve().is_relative_to(root) for m in modules); assert importlib.util.find_spec('_tkinter') is None; assert not any('/opt/hostedtoolcache/Python/' in p for p in sys.path); assert not any('/opt/hostedtoolcache/Python/' in line for line in pathlib.Path('/proc/self/maps').read_text().splitlines() if 'libpython' in line); assert [name for _,name in socket.if_nameindex()]==['lo']; s=socket.socket();s.settimeout(.5); assert s.connect_ex(('198.51.100.1',443))!=0; print('PASS relocated bundled CPython, required stdlib, clean paths and isolated network')"
         offline_command(runtime,['-I','-B','-X','utf8','-c',probe],profile)
-        offline_command(final/'gitdone',['--self-test'],profile)
+        selftest_report = profile/'selftest.json'
+        offline_command(final/'gitdone',['--self-test','--self-test-report',str(selftest_report)],profile)
+        details = json.loads(selftest_report.read_text(encoding='utf-8'))
+        if any(details.get(key) != 'PASS' for key in ('status','stop_before_timeout','next_task_grading')):
+            raise ValueError('Live stop / next-task gate failed')
+        metadata['desktop_selftest'] = details
         metadata['relocated_entrypoint_test'] = 'PASS'
         metadata['offline_network_namespace'] = 'PASS'
         metadata['graphical_entrypoint'] = 'X11/xcb under Xvfb; normal app reference-solution grading'
@@ -148,7 +153,7 @@ def main():
         pack(final,archive,epoch)
         digest = sha(archive)
         (output/'SHA256SUMS.txt').write_text(digest+'  '+archive.name+'\n',encoding='ascii')
-        (output/'linux-build-review.json').write_text(json.dumps({'commit':metadata['commit'],'archive':archive.name,'sha256':digest,'bytes':archive.stat().st_size,'runtime_source_sha256':runtime_info['source_sha256'],'relocated_entrypoint_test':'PASS','offline_network_namespace':'PASS','target':'linux-x86_64-glibc2.39','other_distributions':'UNVERIFIED'},indent=2)+'\n')
+        (output/'linux-build-review.json').write_text(json.dumps({'commit':metadata['commit'],'archive':archive.name,'sha256':digest,'bytes':archive.stat().st_size,'runtime_source_sha256':runtime_info['source_sha256'],'relocated_entrypoint_test':'PASS','offline_network_namespace':'PASS','desktop_selftest':details,'target':'linux-x86_64-glibc2.39','other_distributions':'UNVERIFIED'},indent=2)+'\n')
         print('PASS actual relocated archive, independent bundled Python, offline GUI course grading; SHA256',digest)
 
 if __name__ == '__main__':

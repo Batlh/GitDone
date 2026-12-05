@@ -158,8 +158,14 @@ def main():
         subprocess.run([str(runtime), "-I", "-X", "utf8", "-c",
                         "import sys; assert sys.version_info[:3] == (3,14,10)"],
                        cwd=relocated, env=env, check=True, timeout=15)
-        subprocess.run([str(relocated / "gitdone/gitdone.exe"), "--self-test"],
+        selftest_report = isolated / "selftest.json"
+        subprocess.run([str(relocated / "gitdone/gitdone.exe"), "--self-test",
+                        "--self-test-report", str(selftest_report)],
                        cwd=relocated, env=env, check=True, timeout=45)
+        details = json.loads(selftest_report.read_text(encoding="utf-8"))
+        if any(details.get(key) != "PASS" for key in ("status", "stop_before_timeout", "next_task_grading")):
+            raise ValueError("Live stop / next-task gate failed")
+        metadata["desktop_selftest"] = details
         metadata["relocated_entrypoint_test"] = "PASS"
         info.write_text(json.dumps(metadata, indent=2) + "\n", encoding="utf-8")
         pack(bundle, archive)
