@@ -1,0 +1,82 @@
+name: Android stable QA candidate
+on:
+  workflow_dispatch:
+  push:
+    branches: ['integration/stable-qa-signing-*']
+    paths:
+      - '.github/workflows/android-qa-signed.yml'
+      - 'packaging/android/**'
+      - 'check_android_qa.py'
+permissions:
+  contents: read
+jobs:
+  stable-qa:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12.16'
+      - name: Require separate QA signing material
+        env:
+          GITDONE_QA_KEYSTORE_B64: ${{ secrets.GITDONE_QA_KEYSTORE_B64 }}
+          GITDONE_QA_STORE_PASSWORD: ${{ secrets.GITDONE_QA_STORE_PASSWORD }}
+          GITDONE_QA_KEY_ALIAS: ${{ secrets.GITDONE_QA_KEY_ALIAS }}
+          GITDONE_QA_KEY_PASSWORD: ${{ secrets.GITDONE_QA_KEY_PASSWORD }}
+        run: |
+          python - <<'PY'
+          import sys, os
+          sys.path.insert(0, 'packaging/android/qa')
+          from sign import secret_material
+          try:
+              secret_material(os.environ)
+          except ValueError:
+              raise SystemExit('Separate QA signing secrets are missing or invalid; build not started') from None
+          print('Separate QA signing inputs available')
+          PY
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '21.0.13.1+2'
+      - name: Host dependencies and normal entry checks
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y git zip unzip autoconf automake libtool libtool-bin libltdl-dev pkg-config cmake build-essential zlib1g-dev libffi-dev libssl-dev libncurses-dev libegl1 libopengl0 libxkbcommon0
+          python -m pip install -r requirements.txt
+          python check_android_qa.py
+          python main.py --self-test
+          python check_android.py
+      - name: Build separate Slim QA identity without signing secrets
+        env:
+          GITDONE_INTEGRATED_APP: '1'
+          GITDONE_SLIM_QT: '1'
+          GITDONE_STABLE_QA: '1'
+        run: |
+          export GITDONE_QA_VERSION_CODE=$((100000 + GITHUB_RUN_NUMBER))
+          bash packaging/android/spike/build.sh "$RUNNER_TEMP/android-stable-qa-input"
+      - name: Sign and pin-check QA candidate
+        env:
+          GITDONE_QA_KEYSTORE_B64: ${{ secrets.GITDONE_QA_KEYSTORE_B64 }}
+          GITDONE_QA_STORE_PASSWORD: ${{ secrets.GITDONE_QA_STORE_PASSWORD }}
+          GITDONE_QA_KEY_ALIAS: ${{ secrets.GITDONE_QA_KEY_ALIAS }}
+          GITDONE_QA_KEY_PASSWORD: ${{ secrets.GITDONE_QA_KEY_PASSWORD }}
+        run: |
+          tools="$HOME/.pyside6_android_deploy/android-sdk/build-tools/37.0.0"
+          python packaging/android/qa/sign.py \
+            --input "$RUNNER_TEMP/android-stable-qa-input/GitDone-QA-arm64-v8a-debug.apk" \
+            --output "$RUNNER_TEMP/android-stable-qa-signed" \
+            --apksigner "$tools/apksigner" --aapt "$tools/aapt" --zipalign "$tools/zipalign" \
+            --version-code "$((100000 + GITHUB_RUN_NUMBER))"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: GitDone-QA-arm64-v8a
+          path: |
+            ${{ runner.temp }}/android-stable-qa-signed/GitDone-QA-arm64-v8a.apk
+            ${{ runner.temp }}/android-stable-qa-signed/qa-signing-review.json
+            ${{ runner.temp }}/android-stable-qa-signed/SHA256SUMS.txt
+          if-no-files-found: error

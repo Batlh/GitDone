@@ -1,0 +1,8 @@
+{
+  "purpose": "GitDone QA only; not production/release",
+  "new_package_id": "io.github.batlh.gitdoneqa",
+  "alias": "gitdone-qa",
+  "algorithm": "RSA3072/SHA256withRSA",
+  "certificate_sha256": "78f3848c8ccc15e78b1d3c2a4deb7af92b1d5c726aef326426d1bf7ee8e17364",
+  "certificate_sha1": "a5bdef2ed4795b3aefa6e1ca8004e929bfe52ca8"
+}

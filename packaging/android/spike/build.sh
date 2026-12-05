@@ -10,8 +10,11 @@ if [[ -v GITDONE_TARGET_PYTHON ]]; then
 fi
 integrated="${GITDONE_INTEGRATED_APP:-0}"
 slim="${GITDONE_SLIM_QT:-0}"
+stable_qa="${GITDONE_STABLE_QA:-0}"
+if [[ "$stable_qa" != 0 && "$stable_qa" != 1 ]]; then echo "Invalid stable QA flag" >&2; exit 1; fi
 if [[ "$slim" != 0 && "$slim" != 1 ]]; then echo "Invalid slim candidate flag" >&2; exit 1; fi
 if [[ "$slim" == 1 && "$integrated" != 1 ]]; then echo "Slim requires integrated QA" >&2; exit 1; fi
+if [[ "$stable_qa" == 1 && "$slim" != 1 ]]; then echo "Stable QA requires Slim" >&2; exit 1; fi
 if [[ "$integrated" == 1 ]]; then target_python=3.14.10; fi
 case "$target_python" in
     3.14.2) apk_name=GitDone-Android-Spike-arm64-v8a-debug.apk ;;
@@ -25,6 +28,7 @@ case "$target_python" in
 esac
 if [[ "$integrated" == 1 ]]; then apk_name=GitDone-Integrated-QA-arm64-v8a-debug.apk; fi
 if [[ "$slim" == 1 ]]; then apk_name=GitDone-Slim-QA-arm64-v8a-debug.apk; fi
+if [[ "$stable_qa" == 1 ]]; then apk_name=GitDone-QA-arm64-v8a-debug.apk; fi
 repo="$(realpath "$src/../../..")"
 app_tools="$repo/packaging/android/app"
 work="$(mktemp -d)"
@@ -165,6 +169,9 @@ if [[ "$integrated" == 1 ]]; then
             --app "$work/app" --spec buildozer.spec --report "$out/apk-slim-qt-plan.json"
     fi
 fi
+if [[ "$stable_qa" == 1 ]]; then
+    python "$repo/packaging/android/qa/configure.py" --spec buildozer.spec --version-code "${GITDONE_QA_VERSION_CODE:?Stable QA requires a version code}"
+fi
 python -m buildozer android debug
 cp pysidedeploy.spec "$out/pysidedeploy.spec"
 test ! -f buildozer.spec || cp buildozer.spec "$out/buildozer.spec"
@@ -177,7 +184,9 @@ tools="$sdk/build-tools/37.0.0"
 "$tools/aapt" dump badging "$apk" > "$out/apk-badging.txt"
 "$tools/aapt" dump permissions "$apk" > "$out/apk-permissions.txt"
 "$tools/aapt" dump xmltree "$apk" AndroidManifest.xml > "$out/apk-manifest.xmltree.txt"
-if [[ "$slim" == 1 ]]; then
+if [[ "$stable_qa" == 1 ]]; then
+    grep -q "package: name='io.github.batlh.gitdoneqa'" "$out/apk-badging.txt"
+elif [[ "$slim" == 1 ]]; then
     grep -q "package: name='io.github.batlh.gitdoneslimqa'" "$out/apk-badging.txt"
 elif [[ "$integrated" == 1 ]]; then
     grep -q "package: name='io.github.batlh.gitdoneintegrationqa'" "$out/apk-badging.txt"
