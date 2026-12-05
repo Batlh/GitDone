@@ -125,6 +125,7 @@ class LearningWindow(QWidget):
         self.dashboard_scroll.setWidgetResizable(True)
         self.dashboard_scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         self.dashboard_scroll.setWidget(self.welcome)
+        self.dashboard_scroll.viewport().installEventFilter(self)
         self.stack.addWidget(self.dashboard_scroll)
         self.study = QWidget()
         study_layout = QVBoxLayout(self.study)
@@ -287,9 +288,8 @@ class LearningWindow(QWidget):
         mode = self.progress.setting("learning-mode:" + self.course.id, "beginner")
         if self.modules.count() == 0:
             self.start_mode(mode)
-        else:
-            self.open_page("study")
-            self.recommend()
+        self.open_page("study")
+        self.recommend()
 
     def switch_course(self, index):
         if self.studio.running:
@@ -366,7 +366,7 @@ class LearningWindow(QWidget):
         self.open_page("study")
 
     def place_cards(self):
-        columns = max(1, min(3, max(1, self.stack.width() - 32) // 310))
+        columns = max(1, min(3, max(1, self.dashboard_scroll.viewport().width() - 32) // 310))
         for index, card in enumerate(self._cards):
             self.card_grid.removeWidget(card)
             self.card_grid.addWidget(card, index // columns, index % columns)
@@ -420,7 +420,9 @@ class LearningWindow(QWidget):
             self.place_cards()
 
     def eventFilter(self, watched, event):
-        if watched is self.study_scroll.viewport() and event.type() == QEvent.Type.Resize:
+        if watched is self.dashboard_scroll.viewport() and event.type() == QEvent.Type.Resize:
+            QTimer.singleShot(0, self.place_cards)
+        if hasattr(self, "study_scroll") and watched is self.study_scroll.viewport() and event.type() == QEvent.Type.Resize:
             self.fit_study_height()
         return super().eventFilter(watched, event)
 
@@ -461,7 +463,6 @@ class LearningWindow(QWidget):
         self.selection_layout.setDirection(QBoxLayout.Direction.TopToBottom if compact else QBoxLayout.Direction.LeftToRight)
         self.action_layout.setDirection(QBoxLayout.Direction.TopToBottom if compact else QBoxLayout.Direction.LeftToRight)
         self.start_choice_layout.setDirection(QBoxLayout.Direction.TopToBottom if narrow else QBoxLayout.Direction.LeftToRight)
-        self.navigation.setMaximumWidth(16777215 if narrow else 190)
         self.body.setDirection(QBoxLayout.Direction.TopToBottom if narrow else QBoxLayout.Direction.LeftToRight)
         self.body.removeWidget(self.navigation)
         self.body.insertWidget(1 if narrow else 0, self.navigation)
@@ -473,6 +474,10 @@ class LearningWindow(QWidget):
             self.nav_layout.addWidget(button, index // columns if narrow else index, index % columns if narrow else 0)
             button.setText(short[page] if narrow else full[page])
             button.setToolTip(full[page])
+        nav_width = max(140, max(button.label.fontMetrics().horizontalAdvance(full[page]) + 32
+                                 for page, button in self.nav_buttons.items()))
+        self.navigation.setMinimumWidth(0)
+        self.navigation.setMaximumWidth(16777215 if narrow else nav_width)
         for index in range(5):
             self.nav_layout.setRowStretch(index, 1 if not narrow and index == 4 else 0)
         if compact and self.modules.count():
@@ -525,6 +530,10 @@ class LearningWindow(QWidget):
         for item in self.module["exercises"]:
             if item["role"] == role:
                 self.tasks.addItem(item["title"], item)
+        if role == "practice":
+            next_index = next((index for index in range(self.tasks.count())
+                               if not self.progress.passed(self.tasks.itemData(index)["id"], self.course.version)), 0)
+            self.tasks.setCurrentIndex(next_index)
         self.tasks.blockSignals(False)
         self.show_task()
 

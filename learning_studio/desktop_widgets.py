@@ -39,6 +39,7 @@ class LineNumbers(QWidget):
 
     def paintEvent(self, event):
         painter = QPainter(self)
+        painter.setFont(self.editor.font())
         painter.fillRect(event.rect(), QColor("#142231"))
         painter.setPen(QColor("#8FA9C3"))
         block = self.editor.firstVisibleBlock()
@@ -156,4 +157,6 @@ class TextButton(QPushButton):
         return QSize(0, 36)
 
     def sizeHint(self):
-        return QSize(140, self.heightForWidth(140))
+        width = max(140, max((self.label.fontMetrics().horizontalAdvance(word)
+                              for word in self.text().split()), default=0) + 20)
+        return QSize(width, self.heightForWidth(width))

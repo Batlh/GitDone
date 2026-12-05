@@ -232,6 +232,25 @@ class ModuleTests(unittest.TestCase):
         self.assertEqual(window.course_title.text(), window.course_selector.currentText())
         self.assertGreaterEqual(window.course_title.height(), window.course_title.heightForWidth(window.course_title.width()))
 
+    def test_dashboard_and_large_font_navigation_fit_viewport(self):
+        window = LearningWindow(self.progress)
+        self.windows.append(window)
+        window.resize(1100, 800)
+        window.show()
+        for _ in range(15): APP.processEvents()
+        viewport = window.dashboard_scroll.viewport()
+        self.assertLessEqual(window.welcome.width(), viewport.width())
+        for card in window._cards:
+            self.assertLessEqual(card.mapTo(viewport, card.rect().topRight()).x(), viewport.width())
+        window.font_size.setValue(30)
+        for _ in range(15): APP.processEvents()
+        for button in window.nav_buttons.values():
+            self.assertGreaterEqual(button.label.width(), button.label.fontMetrics().horizontalAdvance(button.text()))
+        window.resize(390, 780)
+        for _ in range(15): APP.processEvents()
+        self.assertEqual(window.width(), 390)
+        self.assertEqual(window.nav_buttons["settings"].text(), "Mehr")
+
     def test_frozen_runtime_is_explicitly_bundled(self):
         module = PythonLanguage()
         with patch.object(sys, "frozen", True, create=True), patch.object(sys, "_MEIPASS", str(self.path), create=True):

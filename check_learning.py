@@ -126,6 +126,25 @@ class LearningTests(unittest.TestCase):
         self.assertEqual(window.module["id"], COURSE.modules[1]["id"])
         self.assertEqual(window.studio.exercise.role, "placement")
 
+    def test_resume_selects_unfinished_practice_then_checkpoint(self):
+        window = self.learning_window()
+        window.begin_button.click()
+        practice = [item for item in COURSE.modules[0]["exercises"] if item["role"] == "practice"]
+        self.progress.complete(practice[0]["id"], COURSE.version)
+        self.progress.save("# Grüße", practice[0]["id"])
+        window.open_page("dashboard")
+        window.resume_button.click()
+        self.assertEqual(window.studio.exercise.id, practice[1]["id"])
+        restarted = self.learning_window()
+        restarted.resume_button.click()
+        self.assertEqual(restarted.studio.exercise.id, practice[1]["id"])
+        self.assertEqual(self.progress.draft(practice[0]["id"]), "# Grüße")
+        for item in practice:
+            self.progress.complete(item["id"], COURSE.version)
+        restarted.recommend_button.click()
+        self.assertEqual(restarted.studio.exercise.role, "checkpoint")
+        self.assertNotEqual(self.progress.state(COURSE, COURSE.modules[0]["id"]), "MASTERED")
+
     def test_hints_and_retries_do_not_create_independent_evidence(self):
         window = self.learning_window()
         window.begin_button.click()
